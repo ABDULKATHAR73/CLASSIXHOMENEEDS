@@ -293,7 +293,7 @@ tr.pkhl>td{background:#fff3c4}
 
 [data-vid]:not(.isvid)[data-snd="1"]::before{content:"🎬\A 🔊 SOUND"}[data-vid]:not(.isvid)[data-snd="0"]::before{content:"🎬\A 🔇 SILENT"}
 
-/* v2.7 sound bar + preview */
+/* v2.3 sound bar + preview */
 [data-vurl]{position:relative;cursor:zoom-in}
 .sndbar{position:absolute;left:0;right:0;bottom:0;z-index:5;border:0;border-radius:0 0 inherit inherit;background:rgba(20,10,4,.82);color:#fff;font:700 12px/1 inherit;padding:9px 6px;cursor:pointer;width:100%}
 .sndbar.on{background:#1f7a3d}
@@ -306,3 +306,50 @@ tr.pkhl>td{background:#fff3c4}
 #cxPrev .pvsnd{color:#fff;opacity:.8;font-size:13px;padding-top:8px}
 
 #cxPrev video.nosnd::-webkit-media-controls-mute-button,#cxPrev video.nosnd::-webkit-media-controls-volume-slider,#cxPrev video.nosnd::-webkit-media-controls-volume-control-container,#cxPrev video.nosnd::-webkit-media-controls-volume-slider-container{display:none!important}
+
+/* ===== v2.3 PREVIEWS: the WHOLE photo / video is always visible (no crop, no zoom), bigger thumbnails ===== */
+.imgf .pv,.gal .pv,.pimgs .pi,.imgs .it,.thumb{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#efe3cc}
+.imgf .pv{width:150px;height:112px}
+.imgf .pv.logo-pv{width:150px;height:112px}
+.gal{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.gal .pv{aspect-ratio:4/3;overflow:hidden;background-color:#f1e7d3}
+.pimgs .pi,.imgs .it{width:116px;height:116px;overflow:visible}
+.pimgs .pi[data-vurl],.imgs .it[data-vurl]{overflow:hidden}
+.thumb{width:56px;height:56px}
+/* real video picture inside every thumbnail (whole frame) */
+.vthumb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;border-radius:inherit;pointer-events:none;z-index:0}
+[data-vurl]>em,[data-vurl]>.vbadge,[data-vurl]>i,[data-vurl]>button{z-index:2}
+.gal .pv em{z-index:2}
+/* the "VIDEO" text label is only a fallback – hide it once the real picture is there */
+[data-vid]:not(.isvid):has(>.vthumb)::before{display:none}
+@media(max-width:520px){.imgf .pv,.imgf .pv.logo-pv{width:128px;height:96px}.pimgs .pi,.imgs .it{width:100px;height:100px}}
+
+/* ===== v2.3 DRAG & DROP zone (laptop / computer only – on a phone the buttons are enough) ===== */
+.pick .dz{display:none;flex:1 1 100%;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:14px 16px;border:2px dashed #c9a85a;border-radius:16px;background:#fffaf0;color:var(--brown);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.pick .dz b{font-size:14px}.pick .dz span{font-size:12px;color:var(--muted)}
+.pick .dz:hover,.pick .dz:focus-visible{background:#fff1cf;border-color:var(--gold);outline:0}
+@media(hover:hover) and (pointer:fine){.pick .dz{display:flex}}
+.imgf .pick .dz{padding:8px 10px}.imgf .pick .dz span{display:none}
+.dz-over{outline:3px dashed var(--gold)!important;outline-offset:3px;background:#fff6dc!important;box-shadow:0 0 0 6px rgba(232,184,90,.25)!important;border-radius:16px}
+.pick .dz.dz-over{transform:scale(1.015);background:#ffe9b0!important}
+
+/* ===== v2.3 Sign out confirmation ===== */
+.a-conf{position:fixed;inset:0;z-index:100100;display:grid;place-items:center;padding:16px}
+.a-conf-bg{position:absolute;inset:0;background:rgba(30,16,6,.62)}
+.a-conf-box{position:relative;width:min(380px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:#fff;border-radius:22px;padding:22px 18px 18px;text-align:center;box-shadow:0 28px 70px rgba(20,10,0,.45);animation:aconf .25s ease-out}
+.a-conf-box .ci{font-size:38px;line-height:1}
+.a-conf-box h3{margin:8px 0 6px;color:var(--brown)}
+.a-conf-box p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.55}
+.a-conf-box .row{display:flex;gap:10px}
+.a-conf-box .btn{flex:1 1 0;min-height:50px;flex-direction:column;gap:2px;line-height:1.2;white-space:normal;padding:8px 10px}
+.a-conf-box .btn small{display:block;font-weight:500;font-size:11.5px;opacity:.9}
+@keyframes aconf{from{transform:translateY(16px) scale(.96);opacity:0}}
+@media(max-width:360px){.a-conf-box .row{flex-direction:column}}
+/* sound bar sits UNDER a gallery video, so the whole picture stays visible */
+.gal .pv[data-vurl]{overflow:visible;margin-bottom:46px}
+.gal .pv[data-vurl] .vthumb{border-radius:12px}
+.gal .pv[data-vurl] .sndbar{top:100%;bottom:auto;margin-top:6px;border-radius:10px;width:100%}
+
+/* ===== v2.3 mobile menu: every option reachable (bottom was hidden under the browser bar) ===== */
+aside{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+@media(max-width:860px){aside{top:0;bottom:0;height:auto!important;max-height:100dvh}}

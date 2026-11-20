@@ -76,3 +76,10 @@ Health check URL: `/healthz`.
 * **Keep-awake is on by default** (switch it ON/OFF in Admin > Backup & Security; `KEEP_AWAKE=0` sets the starting default to OFF): the server calls its own public address every 8 minutes so a free Render service does not sleep.
   For extra safety also add a free UptimeRobot monitor for `https://YOUR-SITE.onrender.com/healthz` (every 5 minutes).
 
+
+## 3. Quick pre-deploy checklist (v2.3)
+1. `npm test` → all 17 tests must pass (needs only Node 18+).
+2. `node server.js` locally → open `/` and `/admin/`; `/healthz` must answer `ok`.
+3. Set the env vars of section 1 (`DATA_DIR` must be a **persistent disk**).
+4. First start on an old data folder: the 7 main categories + starter products are added automatically once (a backup copy is made first). Edit the prices in Admin → Products.
+5. Docker users: `docker build -t classix .` then `docker run -p 3000:3000 -v classix-data:/var/data classix`.

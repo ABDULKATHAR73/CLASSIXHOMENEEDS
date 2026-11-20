@@ -207,11 +207,11 @@ async function expandPdfs(files) {
   return out;
 }
 /* three ways to add a photo: camera, gallery, file – HEIC, JPEG, PNG and PDF */
-const picker = (kind, multiple, video) => `<div class="pick"><label class="btn out sm">📷 Open Camera<input type="file" accept="image/*" capture="environment" hidden data-pick="${kind}"></label><label class="btn gold sm">🖼️ Open Gallery<input type="file" accept="image/*,.heic,.heif,.pdf,application/pdf${video ? ',video/*' : ''}" ${multiple ? 'multiple' : ''} hidden data-pick="${kind}"></label><label class="btn out sm">📁 Upload File<input type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.heic,.heif,.pdf,image/*,application/pdf${video ? ',.mp4,.mov,.webm,.m4v,video/*' : ''}" ${multiple ? 'multiple' : ''} hidden data-pick="${kind}"></label></div>`;
+const picker = (kind, multiple, video) => `<div class="pick"><label class="btn out sm">📷 Open Camera<input type="file" accept="image/*" capture="environment" hidden data-pick="${kind}"></label><label class="btn gold sm">🖼️ Open Gallery<input type="file" accept="image/*,.heic,.heif,.pdf,application/pdf${video ? ',video/*' : ''}" ${multiple ? 'multiple' : ''} hidden data-pick="${kind}"></label><label class="btn out sm">💻 Choose File from Computer<input type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.heic,.heif,.pdf,image/*,application/pdf${video ? ',.mp4,.mov,.webm,.m4v,video/*' : ''}" ${multiple ? 'multiple' : ''} hidden data-pick="${kind}"></label><div class="dz" data-dz tabindex="0" role="button" aria-label="Drag and drop files here, or press Enter to choose files"><b>⬇️ Drag &amp; drop here</b><span>photos${video ? ', videos' : ''} or PDF from your computer – or click to choose a file</span></div></div>`;
 const pw = (id, ac, extra = '') => `<span class="pwbox"><input type="password" id="${id}" autocomplete="${ac}" ${extra}><button type="button" class="eye" data-eye="${id}" aria-label="Show password" title="Show / hide password">👁️</button></span>`;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-eye]'); if (!b) return; e.preventDefault(); const i = document.getElementById(b.dataset.eye); if (!i) return; const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? '🙈' : '👁️'; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
 const isVideoUrl = u => /\.(mp4|webm|mov)($|\?)/i.test(String(u || ''));
-const vidTag = u => `<video src="${esc(u)}#t=0.3" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none"></video><b class="vbadge">🎬 VIDEO</b>`;
+const vidTag = u => `<video src="${esc(u)}#t=0.3" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;background:#000;border-radius:inherit;pointer-events:none"></video><b class="vbadge">🎬 VIDEO</b>`;
 const isPdfUrl = u => /\.pdf($|\?)/i.test(String(u || ''));
 const DEFAULT_LOGO = '/uploads/classix-logo.png';
 /* picture preview: normal photo, or a clear "PDF" tile for PDF files (a PDF can never be shown as a background picture) */
@@ -307,7 +307,7 @@ function layout() {
     <aside id="side" aria-label="Admin menu" aria-hidden="true"><div class="side-top"><div><div class="lg">Classix Home Needs</div><div class="sm">Admin Dashboard</div></div><button type="button" class="side-close" id="sideClose" aria-label="Close menu">✕ <span>Close</span></button></div>
     <button type="button" class="nv find-nv" id="findBtn" title="Open the website here, tap anything, and see every setting for it"><span>🎯</span>Find setting</button>
     <div class="nvs"><input type="search" id="navSearch" placeholder="Search any option… (whatsapp, price, phone)" autocomplete="off" aria-label="Search admin options"></div><div id="navRes" class="nv-res" hidden></div><nav aria-label="Admin sections">${(NAV = buildNav()).map(([k, i, l]) => `<button type="button" class="nv" data-tab="${k}"><span>${i}</span>${l}</button>`).join('')}</nav>
-    <button type="button" class="nv" id="logoutBtn" style="margin-top:14px"><span>🚪</span>Sign out</button></aside>
+</aside>
     <div class="main"><div class="top"><button type="button" class="btn out ic menu-btn" id="menuBtn" aria-controls="side" aria-expanded="false" aria-label="Open menu">☰ <span>Menu</span></button><b>Admin</b>
       <div class="tools" role="group" aria-label="Refresh buttons"><button type="button" class="btn out sm" id="adminRefresh" title="Reload the data in this admin panel (you stay on this page)">↻ Refresh Admin Panel</button><button type="button" class="btn gold sm" id="customerRefresh" title="Open or reload the customer website in another tab">🌐 Refresh Customer Website</button></div></div>
     <div class="content" id="content"></div></div></div>`;
@@ -373,7 +373,7 @@ function layout() {
     $('#navRes').onclick = ev => { const b = ev.target.closest('.sr'); if (!b) return; openHit(navHits[+b.dataset.i]); $('#navSearch').value = ''; navFilter(); };
     $('#navSearch').onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (navHits[0]) { openHit(navHits[0]); $('#navSearch').value = ''; navFilter(); } } else if (ev.key === 'Escape') { $('#navSearch').value = ''; navFilter(); } };
     $('#menuBtn').onclick = () => setSide(!sideOpen); $('#sideClose').onclick = () => setSide(false); $('#scrim').onclick = () => setSide(false, false);
-    $('#logoutBtn').onclick = logout; $('#adminRefresh').onclick = refreshAdmin; $('#findBtn').onclick = () => { if (MQ.matches) setSide(false, false); openPick(); }; $('#customerRefresh').onclick = () => openCustomer();
+    $('#adminRefresh').onclick = refreshAdmin; $('#findBtn').onclick = () => { if (MQ.matches) setSide(false, false); openPick(); }; $('#customerRefresh').onclick = () => openCustomer();
     let stored = '1'; try { stored = localStorage.getItem('cx-side') || '1'; } catch { /* ignore */ }
     setSide(!MQ.matches && stored !== '0', false);
   }
@@ -1092,6 +1092,7 @@ const views = {
       ['-', 'Buttons (all buttons on the website)'], ['uiBtnH', 'Button height (px)', 'num', 'Leave empty = automatic'], ['uiBtnFont', 'Button text size (px)', 'num', 'Leave empty = automatic'], ['uiBtnPadX', 'Space inside buttons – left & right (px)', 'num', 'Leave empty = automatic'], ['uiBtnRadius', 'Button corner roundness (px)', 'num', 'Leave empty = automatic'], ['uiCardBtnFont', 'Product-card buttons (Details / Enquire) – text size (px)', 'num', 'Leave empty = automatic'], ['uiCardBtnH', 'Product-card buttons – height (px)', 'num', 'Leave empty = automatic'],
       ['-', 'Text sizes – cards, prices, titles, footer'], ['uiCardTitleFont', 'Product name size (px)', 'num', 'Leave empty = automatic'], ['uiCardTextFont', 'Product description size (px)', 'num', 'Leave empty = automatic'], ['uiPriceFont', 'Price size (px)', 'num', 'Leave empty = automatic'], ['uiSecTitleFont', 'Section heading size (px)', 'num', 'Leave empty = automatic'], ['uiFooterFont', 'Footer text size (px)', 'num', 'Leave empty = automatic'],
       ['-', 'Animations & effects'], ['uiAnim', 'Scroll animations', 'select', [['full', 'Full (recommended)'], ['light', 'Light (smoother on old phones)'], ['off', 'Off']]], ['uiScrollFx', 'Scroll effect style (how items appear while scrolling)', 'select', [['rise', 'Rise up & fade (default)'], ['zoom', 'Zoom in'], ['slide', 'Slide in from the sides'], ['bounce', 'Bouncy pop']], 'rise'], ['uiGlow', 'Glowing, shining button effects', 'bool'], ['glowBoxes', 'Running glow light round every box (ON / OFF)', 'bool'], ['glowC1', 'Glow colour 1', 'color', '#ff3b6b'], ['glowC2', 'Glow colour 2', 'color', '#ffb02e'], ['glowC3', 'Glow colour 3', 'color', '#3ddc84'], ['glowC4', 'Glow colour 4', 'color', '#3fb4ff'], ['glowC5', 'Glow colour 5 (set all 5 the same for a single colour)', 'color', '#a78bfa'], ['glowW', 'Glow line thickness', 'range', [1, 6, 0.5, ' px']], ['glowSpeed', 'Time for one round of the box (smaller = faster)', 'range', [1, 20, 0.5, ' s']], ['glowArc', 'Colour length: how much of the border is coloured (the rest stays white)', 'range', [5, 100, 5, ' %']],
+      ['-', 'Button colours (all buttons on the website)'], ['uiBtnGlass1', 'Hero / dark buttons (e.g. Contact Us) – colour 1', 'color', '#6b4631'], ['uiBtnGlass2', 'Hero / dark buttons – colour 2', 'color', '#3f2616'], ['uiBtnHover', 'Mouse-over glow colour', 'color', '#c99a2e'], ['uiBtnLine', 'Outline buttons (e.g. Details) – border & text colour', 'color', '#4a2f20'], ['uiBtnLineBg', 'Outline buttons – fill colour', 'color', '#fff8e6'],
       ['-', 'Brand colours (leave as is to keep the current look)'], ['uiColorBrown', 'Main dark colour (header text, buttons, footer)', 'color', '#4a2f20'], ['uiColorBrown2', 'Second dark colour', 'color', '#5c3d2e'], ['uiColorGold', 'Accent colour (gold)', 'color', '#b08a2e'], ['uiColorGold2', 'Light accent colour', 'color', '#e8c97a'], ['uiColorCream', 'Page background colour', 'color', '#faf6ef'],
       ['-', 'Whole page'], ['uiZoom', 'Overall size of all page content', 'range', [70, 130, 5, '%']], ['uiSecPad', 'Space between sections', 'range', [16, 140, 4, ' px']], ['uiRadius', 'Rounded corners', 'range', [0, 40, 2, ' px']],
       ['-', 'Logo & header'], ['uiLogo', 'Logo size', 'range', [28, 140, 2, ' px']], ['uiNameShow', 'Show the shop name in the header – ON by default, turns OFF only if you untick this', 'bool', '', true],
@@ -1190,7 +1191,7 @@ const views = {
     $('#bkTrim').onclick = async () => { if (!confirm('Keep only the latest 5 backups and delete all older ones (and old ZIP safety copies)?')) return; try { const x = await api('/backups/delete', { method: 'POST', body: { keepLatest: 5 } }); toast(`Deleted ${x.removed} file(s), freed ${(x.freed / 1048576).toFixed(1)} MB ✓`); loadBk(); } catch (ex) { toast(ex.message, true); } };
     loadBk();
     $('#clean').onclick = async () => { try { const r = await api('/cleanup', { method: 'POST', body: {} }); toast(r.removed ? `Removed ${r.removed} unused photo(s), freed ${(r.bytes / 1048576).toFixed(1)} MB` : 'No unused photos found'); } catch (ex) { toast(ex.message, true); } };
-    $('#out2').onclick = logout;
+    $('#out2').onclick = askSignOut;
   },
   home(c) {
     const T = [['hero', 'Hero'], ['sections', 'Category Title'], ['showcase', 'Product Showcase'], ['why', 'Why Choose Us'], ['about', 'About'], ['reviews', 'Reviews'], ['footer', 'WhatsApp Button']]; const cur = sub.home || 'hero';
@@ -1313,6 +1314,17 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-imgclear]'); if (c) { const b = c.closest('[data-img]'), hk = $('input[type=hidden]', b); hk.value = ''; paintPv($('.pv', b), hk.dataset.k === 'logo' ? DEFAULT_LOGO : ''); }
   if (e.target.closest('[data-viewsite]')) openCustomer();
 });
+/* Sign out always asks first: Yes = sign out, No = stay exactly where you are */
+function askSignOut() {
+  if (document.getElementById('soConf')) return;
+  const o = document.createElement('div'); o.id = 'soConf'; o.className = 'a-conf'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'soT');
+  o.innerHTML = '<div class="a-conf-bg" data-no></div><div class="a-conf-box"><div class="ci" aria-hidden="true">🚪</div><h3 id="soT">Sign out?</h3><p><b>நீங்கள் வெளியே போகிறீர்களா?</b><br>Do you want to sign out of the admin panel?</p><div class="row"><button type="button" class="btn gold" data-no>No, stay here<small>இல்லை, இங்கேயே இருக்கிறேன்</small></button><button type="button" class="btn red" data-yes>Yes, sign out<small>ஆம், வெளியேறு</small></button></div></div>';
+  const close = () => { document.removeEventListener('keydown', key, true); o.remove(); };
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+  o.addEventListener('click', e => { if (e.target.closest('[data-yes]')) { close(); logout(); } else if (e.target.closest('[data-no]')) close(); });
+  document.addEventListener('keydown', key, true);
+  document.body.appendChild(o); const stay = o.querySelector('button[data-no]'); if (stay) stay.focus();
+}
 async function logout() { try { await api('/logout', { method: 'POST', body: {} }); } catch { /* ignore */ } authed = false; C0 = null; document.body.classList.remove('noscroll'); showLogin(''); }
 /* automatic lock: nothing typed/clicked for the idle time, or the tab was left and you come back later */
 ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));

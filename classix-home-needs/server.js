@@ -147,7 +147,10 @@ function receiveUpload(req) {
 }
 async function readJSON(req, limit = MAX_JSON) {
   const b = await readBody(req, limit);
-  try { return JSON.parse(b.toString('utf8') || '{}'); } catch { throw Object.assign(new Error('Invalid JSON'), { status: 400 }); }
+  let v; try { v = JSON.parse(b.toString('utf8') || '{}'); } catch { throw Object.assign(new Error('Invalid JSON'), { status: 400 }); }
+  /* every route expects an object: null, a number, text or a list is invalid input (was a crash / 500) */
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw Object.assign(new Error('Invalid JSON'), { status: 400 });
+  return v;
 }
 
 async function serveFile(req, res, file, { cache = 'no-cache', fallbackStatus = 404 } = {}) {
@@ -268,12 +271,14 @@ function validate(c) {
   for (const p of c.products) if (!p || typeof p !== 'object' || !p.id || !String(p.name || '').trim()) return 'Every product needs an id and a name';
   const ids = new Set();
   for (const p of c.products) { if (ids.has(p.id)) return 'Duplicate product id ' + p.id; ids.add(p.id); }
+  const cids = new Set();
+  for (const g of c.categories) { if (!g || typeof g !== 'object') return 'A category is not valid'; if (g.id === undefined || g.id === null || g.id === '') continue; if (cids.has(g.id)) return 'Duplicate category id ' + g.id; cids.add(g.id); }
   return null;
 }
 
 /* One-time upgrade of data saved by older versions (a backup copy is made first).
    v6: new default logo, and newest-first order for offers and gallery photos. */
-const MIGRATION = 8;
+const MIGRATION = 9;
 /* v7 offers: one clean structure (theme, tagline, price + old price, items with photo / qty / price, terms, countdown) */
 const OFFER_THEMES = ['special', 'diwali', 'pongal', 'puthandu', 'christmas', 'eid', 'newyear', 'sale', 'wholesale', 'new', 'gift'];
 function offerV7(o, products) {
@@ -297,6 +302,7 @@ async function migrateRaw(raw) {
   if ((Number(raw.site.mig) || 0) < 6) { if (Array.isArray(raw.offers)) raw.offers.reverse(); if (Array.isArray(raw.gallery)) raw.gallery.reverse(); }
   if (Array.isArray(raw.offers)) raw.offers = raw.offers.map(o => offerV7(o, raw.products));
   if ((Number(raw.site.mig) || 0) < 8) { raw.site.uiNameShow = true; delete raw.site.exitName; delete raw.site.exitNameTa; }   // v4.16: shop name is ON by default; the leave box always uses the shop name
+  if ((Number(raw.site.mig) || 0) < 9) raw = require('./lib/main-catalog').addMainCatalog(raw);   // v2.3: the 7 main categories + starter products
   raw.site.mig = MIGRATION;
   await writeJSONAtomic(CONTENT_FILE, raw);
   return raw;

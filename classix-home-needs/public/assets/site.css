@@ -29,7 +29,7 @@ svg.i.f{fill:currentColor;stroke:none}
 
 
 @keyframes spin{to{transform:rotate(360deg)}}
-.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));z-index:300;transition:width .1s}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:0 50%;will-change:transform;background:linear-gradient(90deg,var(--gold),var(--gold2));z-index:300;transition:transform .1s}
 /* header */
 .annc{background:linear-gradient(90deg,var(--brown),var(--brown2));color:#fff;text-align:center;padding:7px 14px;font-size:13px}
 .annc .en{display:inline}
@@ -1859,3 +1859,172 @@ video.nosnd::-webkit-media-controls-mute-button,video.nosnd::-webkit-media-contr
 .cx-snd{position:absolute;left:14px;bottom:14px;z-index:9;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:rgba(20,10,4,.55);color:#fff;font-size:19px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
 .cx-snd[hidden]{display:none}
 .hero-box>.cx-snd{bottom:64px}
+
+
+/* ===== v2.3 SMOOTH PASS (nothing removed, nothing restyled): the same glows / pulses, but redrawn ~10x a second instead of 60x ===== */
+/* sticky header: own layer, so scrolling content under it is not repainted with the blur every frame */
+header.top{transform:translateZ(0);will-change:transform}
+/* long lists below the fold are laid out only when they come near the screen */
+footer,.map{content-visibility:auto;contain-intrinsic-size:auto 420px}
+/* photos: decode off the main thread, never block scrolling */
+img{image-rendering:auto}
+.gi,.ph,.of-top,.lp-oi,.thumbs button{contain:layout style}
+
+/* ===== v2.3 "Leave the website?" box: never cut off, buttons always fully visible (phone + laptop + computer) ===== */
+.exit-ov{padding:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:center}
+.exit-box{width:min(380px,100%)!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow-x:hidden!important;overflow-y:auto!important;padding:16px 16px 14px!important;box-sizing:border-box}
+.exit-btns{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:10px!important}
+.exit-btns .btn{flex:1 1 140px;min-width:0;min-height:46px!important;height:auto!important;padding:8px 12px!important;font-size:14px!important;white-space:normal;line-height:1.25}
+.exit-btns .btn .t{display:block;overflow:visible;text-overflow:clip;white-space:normal}
+.exit-btns .btn .ta,.exit-btns .btn .en{display:block;font-size:inherit!important;line-height:1.25}
+.exit-btns .btn .en{font-size:12px!important}
+.exit-box h3{font-size:17px!important}
+.exit-box p{font-size:13px!important}
+@media(max-height:560px){.exit-logo img{height:34px!important}.exit-box{padding:10px 14px 10px!important}.exit-box h3{font-size:15px!important;margin:4px 0 2px!important}.exit-box p{margin:0 0 6px!important}.exit-hint{margin-top:6px!important}}
+@media(max-width:360px){.exit-btns .btn{flex-basis:100%}}
+
+/* ===== v2.3 photos & videos are shown FULL (no crop, no zoom) everywhere on the website ===== */
+/* videos follow the same Full / Fill setting as photos (default = full) */
+video.cxv{object-fit:contain}
+html[data-fit-gallery=cover] .gi video.cxv{object-fit:cover}
+html[data-fit-products=cover] .ph video.cxv,html[data-fit-products=cover] .thumbs video.cxv{object-fit:cover}
+html[data-fit-offers=cover] .of-top video.cxv,html[data-fit-offers=cover] .of-strip video.cxv,html[data-fit-offers=cover] .ofd-ph video.cxv,html[data-fit-offers=cover] .lp-oi video.cxv{object-fit:cover}
+video.ofd-bg{object-fit:contain}
+html[data-fit-offers=cover] video.ofd-bg{object-fit:cover}
+.gal-prev .gi img,.gal-prev .gi video{width:100%;height:100%}
+html[data-fit-gallery=contain] .gal-prev .gi img{object-fit:contain!important}
+
+
+/* ===== v2.3 SMOOTH EFFECTS (GPU only: transform / opacity) ===== */
+/* hero slow zoom is back - runs on the graphics card, only on the slide you are looking at */
+.slide img{will-change:transform;backface-visibility:hidden;transform:translateZ(0) scale(1.02)}
+@media (prefers-reduced-motion:no-preference){
+  html .slide.on img{animation:kb 9s ease-out forwards}
+}
+html[data-fit-hero=contain] .slide img{transform:translateZ(0) scale(1.02)}
+/* hover zoom on photos is back - smooth */
+@media(hover:hover){
+  .gi img,.gi video,.card .ph img,.of-top img,.about-img img{transition:transform .7s cubic-bezier(.22,.8,.3,1)!important;will-change:transform}
+  .gi:hover img,.gi:hover video{transform:scale(1.07)}
+}
+/* glow / pulse on buttons: same look, but drawn with transform + opacity so it never lags */
+html[data-glow=on] .btn.gold,html[data-glow=on] .btn.wa,.rv-write{animation:btnBreath 2.8s ease-in-out infinite}
+html[data-glow=on] .btn.gold{box-shadow:0 12px 26px rgba(232,184,90,.58),0 0 18px 2px rgba(253,224,130,.35)}
+html[data-glow=on] .btn.wa{box-shadow:0 12px 26px rgba(34,164,93,.5),0 0 16px 2px rgba(74,222,128,.3)}
+@keyframes btnBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+/* WhatsApp floating button: ring is a separate layer that only scales + fades */
+.fab .wa{animation:none!important;position:relative}
+.fab .wa::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(34,164,93,.55);z-index:-1;pointer-events:none;transform:scale(1);opacity:.6;animation:waRing 2.6s ease-out infinite;will-change:transform,opacity}
+@keyframes waRing{0%{transform:scale(1);opacity:.6}70%,100%{transform:scale(1.45);opacity:0}}
+.chip i{animation:chipDot 1.6s ease-in-out infinite!important}
+@keyframes chipDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.55}}
+
+/* ===== v2.3 button text is never cut off (Tamil letters are tall): more room, any phone font ===== */
+.btn{padding-block:10px;min-height:48px}
+.btn.sm{padding-block:8px;min-height:42px}
+.btn .t,.btn .ta{line-height:1.6!important;padding-block:1px}
+.btn .en{line-height:1.4}
+.hero .btns .btn{height:auto;min-height:max-content;flex-shrink:0;padding-block:10px}
+.hero .btns{flex-shrink:0}
+.exit-btns .btn{animation:none!important;will-change:auto}
+
+/* ===== v2.3 BUTTON COLOURS: taken from the shop's own palette (brown / gold / cream) - changeable in Admin > Display & Sizes > Brand colours ===== */
+.btn.glass{background:linear-gradient(135deg,var(--bg1,#6b4631),var(--bg2,#3f2616));border:1.5px solid var(--gold2);color:#fff;box-shadow:0 10px 24px rgba(59,36,20,.38);backdrop-filter:none;-webkit-backdrop-filter:none}
+.btn.glass:hover{background:linear-gradient(135deg,var(--bh,#c99a2e),var(--bg1,#6b4631));color:#fff;box-shadow:0 14px 30px rgba(176,138,46,.5),0 0 0 4px rgba(232,201,122,.3)}
+.btn.line{background:var(--blbg,#fff8e6);border:2px solid var(--bl,var(--brown));color:var(--bl,var(--brown));box-shadow:0 6px 16px rgba(176,138,46,.18)}
+.btn.line:hover{background:var(--bl,var(--brown));color:#fff;box-shadow:0 12px 26px rgba(59,36,20,.35),0 0 0 4px rgba(176,138,46,.22)}
+.btn.light{background:linear-gradient(135deg,#fff,#fbf0d4)}
+.seg span{background:var(--blbg,#fff8e6);border-color:var(--gold2);color:var(--brown)}
+.seg label:hover span{border-color:var(--gold);box-shadow:0 8px 18px rgba(176,138,46,.25)}
+.fest-nav,.lb-nav{background:linear-gradient(135deg,#fff,var(--gold2));color:var(--brown);border:1.5px solid var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.fest-nav:hover,.lb-nav:hover{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff}
+.dots button,.sdots button{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8)}
+.dots button.on,.sdots button.on{background:var(--gold)}
+
+/* ===== v2.3 BUTTON ANIMATION: every button reacts - mouse hover (laptop / PC), finger press (phone) ===== */
+.btn,.chips button,.qnav a,.burger,.lang,.fest-nav,.lb-nav,.seg span,.fab .up,.fab .wa,.exit-btns .btn,.dots button,.sdots button,.thumbs button,.links a.l,.drawer nav a.l,.tabs button,.pg button{
+  transition-property:transform,scale,translate,box-shadow,background-color,background-image,color,filter,border-color,opacity;transition-duration:.28s;transition-timing-function:cubic-bezier(.22,.8,.3,1);-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active,.btn:active,.chips button:active,.qnav a:active,.burger:active,.lang:active,.fest-nav:active,.lb-nav:active,.seg label:active span,.links a.l:active,.drawer nav a.l:active,.pg button:active{scale:.95;transition-duration:.08s}
+@media(hover:hover) and (pointer:fine){
+  .btn:not(.rv-write):hover{scale:1.045;translate:0 -2px;filter:saturate(1.1) brightness(1.04)}
+  .btn.gold:hover{box-shadow:0 16px 34px rgba(200,144,46,.6),0 0 0 5px rgba(232,184,90,.3)}
+  .btn.dark:hover{background:linear-gradient(135deg,var(--brown2),var(--brown))}
+  .btn.light:hover{background:linear-gradient(135deg,#fff,#ffe6a8)}
+  .chips button:hover,.qnav a:hover,.tabs button:hover,.pg button:hover{translate:0 -3px;box-shadow:0 10px 20px rgba(176,138,46,.3);border-color:var(--gold);background-color:#fff6dc}
+  .chips button.on:hover{background-color:var(--brown);color:#fff}
+  .burger:hover,.lang:hover{scale:1.08;background:#fff6dc;border-color:var(--gold);box-shadow:0 8px 18px rgba(176,138,46,.3)}
+  .fest-nav:hover,.lb-nav:hover{scale:1.12}
+  .links a.l:hover,.drawer nav a.l:hover{background-color:rgba(232,184,90,.2);border-radius:12px}
+  .dots button:hover,.sdots button:hover,.thumbs button:hover{scale:1.25}
+  .fab .up:hover{scale:1.1;background:var(--gold)}
+}
+/* the "Leave the website?" buttons stay perfectly still (easy to tap) */
+.exit-btns .btn:hover{scale:1;translate:none}
+@media(prefers-reduced-motion:reduce){.btn,.chips button,.qnav a{transition-duration:.01s}}
+
+/* ===== v2.3 products: bold English names, smoother section ===== */
+.card h3,.card h3 a{font-family:var(--font-en);font-weight:800;letter-spacing:.1px;line-height:1.25;color:var(--brown)}
+.card h3{font-size:clamp(16px,1.2vw + 12px,19px)}
+.card .d{font-weight:500;color:var(--ink);opacity:.82}
+.card{transform:none;will-change:auto}
+@media(hover:hover) and (pointer:fine){.card:hover{transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(-6px)}}
+
+/* ===== v2.3 smoothness: blur-behind layers over moving photos are the costliest thing on phones.
+   Same look (tinted glass), but no live blur on touch screens / on buttons that are now solid. Every effect stays ON. ===== */
+.fest-nav,.lb-nav,.btn.glass{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(pointer:coarse){
+  .cap{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(48,30,16,.5)}
+  .exit-bg,.modal .bg,.ofd-cd>div>div{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+.btn.gold,.btn.wa,.rv-write{will-change:auto}
+/* the running light holds still only while the finger / wheel is moving the page (resumes at once) */
+html.cx-scr .gl-t>.gfx>i,html.gl-pause .gl-t>.gfx>i{animation-play-state:paused}
+
+/* ===== v2.3 HERO: the photo can never show outside the hero box (fixes the blank / half-covered strip on phones) ===== */
+.hero-box{contain:paint;isolation:isolate;transform:translateZ(0)}
+.hero-box .slide,.hero-box .slide img,.hero-box .slide video{max-height:none}
+@media(pointer:coarse){
+  .hero-box .slide{top:0!important;transform:none!important}   /* no parallax on touch screens: photo always covers the full box */
+  .hero-in{transform:none!important}
+}
+
+/* ===== v2.3 running glow keeps running while scrolling (up to 12 boxes at once) ===== */
+html.cx-scr .gl-t>.gfx>i{animation-play-state:running!important}
+
+/* ===== v2.3 click ripple (all screens) ===== */
+.btn .rip{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.55);transform:scale(0);opacity:.7;animation:ripple .7s ease-out forwards;z-index:0}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.btn .t,.btn>span{position:relative;z-index:1}
+
+/* ===== v2.3 "left the website" screen ===== */
+.bye-ov{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,var(--brown),#2a1a0f);opacity:0;transition:opacity .4s}
+.bye-ov.open{opacity:1}
+.bye-box{max-width:420px;text-align:center;color:#fff}
+.bye-ic{font-size:64px;animation:bob 2.4s ease-in-out infinite}
+.bye-box h2{margin:10px 0 8px;font-family:var(--font-en-head);font-size:28px;color:var(--gold2)}
+.bye-box p{opacity:.88;margin-bottom:22px;line-height:1.6}
+html.bye-on body{overflow:hidden}
+
+/* ===== v2.3 mouse effects (laptop / PC) ===== */
+.mouse-glow{position:fixed;left:0;top:0;width:300px;height:300px;border-radius:50%;pointer-events:none;z-index:9990;background:radial-gradient(circle,rgba(232,201,122,.30),rgba(232,201,122,.10) 40%,transparent 70%);opacity:0;transition:opacity .4s;will-change:transform;mix-blend-mode:normal}
+.mouse-glow.on{opacity:1}
+@media(hover:hover) and (pointer:fine){
+  .btn:not(.rv-write):hover{translate:var(--tx,0px) calc(var(--ty,0px) - 2px)}
+  .exit-btns .btn:hover{translate:none}
+  .card .ph{position:relative;overflow:hidden}
+  .card .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%);transform:translateX(-130%);transition:transform .9s var(--ease)}
+  .card:hover .ph::after{transform:translateX(130%)}
+  .cat:hover .ic{animation:icWiggle .7s ease-in-out}
+  .stat:hover,.wy:hover,.rwc:hover,.tc:hover{transition:transform .35s var(--ease),box-shadow .35s}
+  .fgrid a,.foot .fl a{transition:transform .25s var(--ease),color .25s}
+  .fgrid a:hover,.foot .fl a:hover{transform:translateX(5px);color:var(--gold2)}
+  .sec-head h2{transition:letter-spacing .5s var(--ease)}
+  .sec-head:hover h2{letter-spacing:.6px}
+  .gi{transition:transform .4s var(--ease)}
+  .gi:hover{transform:translateY(-4px)}
+  .logo.img{transition:transform .4s var(--ease)}
+  .logo.img:hover{transform:rotate(-6deg) scale(1.08)}
+  .links a:hover{transform:translateY(-2px)}
+}
+@keyframes icWiggle{0%,100%{transform:scale(1.14) rotate(-8deg)}30%{transform:scale(1.2) rotate(8deg)}60%{transform:scale(1.14) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.mouse-glow{display:none}.btn .rip{display:none}}

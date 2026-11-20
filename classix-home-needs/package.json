@@ -1,11 +1,12 @@
 {
   "name": "classix-home-needs",
-  "version": "2.2",
+  "version": "2.3.0",
   "description": "Classix Home Needs website \u2013 customer site and separate admin panel with shared live content",
   "private": true,
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/checklist.test.js"
   },
   "engines": {
     "node": ">=18"

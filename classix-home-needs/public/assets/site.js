@@ -269,7 +269,7 @@ function productCard(p, i = 0) {
   const c = catOf(p.category) || {}; const im = (p.images || [])[0];
   return `<article class="card ${p.inStock === false ? 'oos' : ''}" data-r="up" data-pcat="${esc(p.category)}" data-pname="${esc([p.name, p.nameTa, p.subtitle].join(' ').toLowerCase())}" style="--i:${i % 4}">
     <a class="ph" href="#products" data-pd="${esc(p.id)}" aria-label="${esc(p.name)}">${badgeHtml(p)}${im ? img(im, p.name) : `<span class="em">${esc(c.icon || '🛍️')}</span>`}</a>
-    <div class="cbody"><span class="ccat">${esc(c.name || '')}</span><h3><a href="#products" data-pd="${esc(p.id)}">${bi(p.nameTa, p.name)}</a></h3>
+    <div class="cbody"><span class="ccat">${esc(c.name || '')}</span><h3><a href="#products" data-pd="${esc(p.id)}">${esc(p.name)}</a></h3>
       <p class="d">${esc(p.subtitle || p.description || '')}</p>
       <div class="tags">${C.site.showAvail === true ? (p.retail ? `<span class="tag">✓ ${esc(U.retail[1])}</span>` : '') + (p.wholesale ? `<span class="tag w">✓ ${esc(U.wholesale[1])}</span>` : '') : ''}</div>
       ${priceHtml(p)}
@@ -340,7 +340,7 @@ function closeTopLayer() {
 function syncLayers() {
   const n = layerCount();
   while (pushedLayers < n) { try { history.pushState({ cxl: 1 }, '', location.href); } catch { break; } pushedLayers++; }
-  if (pushedLayers > n) { const k = pushedLayers - n; pushedLayers = n; backSkip++; try { history.go(-k); } catch { backSkip--; } }
+  if (pushedLayers > n) { const k = pushedLayers - n; pushedLayers = n; backSkip += 1; const was = backSkip; try { history.go(-k); } catch { backSkip--; } setTimeout(() => { if (backSkip >= was) backSkip = Math.max(0, was - 1); }, 700); }
 }
 let syncQ = 0; const syncSoon = () => { if (syncQ) return; syncQ = requestAnimationFrame(() => { syncQ = 0; syncLayers(); }); };
 function showExit(show) {
@@ -354,25 +354,71 @@ function showExit(show) {
     document.body.appendChild(ov); void ov.offsetWidth; }
   exitOpen = !!show; ov.classList.toggle('open', !!show);
 }
-function leaveSite() { exitOpen = false; backSkip = 0; try { history.go(-2); } catch { /* ignore */ } setTimeout(() => { try { window.close(); } catch { /* ignore */ } toast('You can close this tab now'); showExit(false); }, 700); }
+/* ---------- Back button guard (v2.3) ----------
+   1st Back while the visitor is down the page  -> smoothly back to the very top (no box)
+   Back while already at the top               -> "Leave the website?" box (always shown)
+   Back while the box is open                  -> leaves the website
+   Guard entries are numbered (d = 0,1,2) so "Leave" always goes back exactly the right number of steps. */
+let curD = 0, toTopUntil = 0;
+try { history.scrollRestoration = 'manual'; } catch { /* ignore */ }   /* Back never jumps to an old scroll spot - it only goes to the top */
+const leaveSteps = d => d + 1;
+function leaveSite() { const d = curD; exitOpen = false; backSkip = 0; try { history.go(-leaveSteps(d)); } catch { /* ignore */ } setTimeout(() => {
+    if (document.visibilityState === 'hidden') return;                 /* already left (browser went to the page before ours) */
+    try { window.close(); } catch { /* ignore */ }                      /* works when the tab was opened by a link / script */
+    setTimeout(() => {                                                 /* still here = our site was the first page of this tab: remove it completely */
+      if (document.visibilityState === 'hidden') return;
+      const back = curD; try { if (back > 0) history.go(-back); } catch { /* ignore */ }
+      setTimeout(() => { try { location.replace('about:blank'); } catch { location.href = 'about:blank'; } }, back > 0 ? 250 : 0);
+    }, 300);
+  }, 700); }
+/* nowhere left to go back to (site was the first page): show a clear "you have left" screen instead of the shop, so Exit really feels like leaving */
+function showBye() {
+  showExit(false); if ($('#byeOv')) return;
+  const d = document.createElement('div'); d.id = 'byeOv'; d.className = 'bye-ov'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+  d.innerHTML = `<div class="bye-box"><div class="bye-ic">👋</div><h2>${bi('நன்றி! மீண்டும் வருக', 'Thank you! Visit again')}</h2><p>${bi('நீங்கள் இணையதளத்தை விட்டு வெளியேறிவிட்டீர்கள். இந்த டேப்பை மூடலாம் அல்லது Home பட்டனை அழுத்தலாம்.', 'You have left the website. You can close this tab or press your phone Home button.')}</p><button type="button" class="btn gold" data-bye-back><span class="t">${bi('மீண்டும் திறக்க', 'Open the website again')}</span></button></div>`;
+  document.body.appendChild(d); void d.offsetWidth; d.classList.add('open'); document.documentElement.classList.add('bye-on');
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-bye-back]')) { e.preventDefault(); const d = $('#byeOv'); if (d) d.remove(); document.documentElement.classList.remove('bye-on'); try { scrollTo(0, 0); } catch { /* ignore */ } } });
 document.addEventListener('click', e => {
   if (e.target.closest('[data-exit-stay]')) { e.preventDefault(); showExit(false); }
   else if (e.target.closest('[data-exit-go]')) { e.preventDefault(); leaveSite(); }
 });
+const GUARD_DEPTH = 3;
+function refillGuards() {
+  try {
+    const hs = history.state; if (!hs || !(hs.cxh || hs.cxg) || curD >= GUARD_DEPTH) return;
+    const ua = navigator.userActivation; if (ua && !ua.isActive) return;          /* only inside a real tap / key press */
+    while (curD < GUARD_DEPTH) pushGuard();
+  } catch { /* ignore */ }
+}
+const pushGuard = () => { try { curD++; history.pushState({ cxh: 1, d: curD }, '', location.pathname + location.search); } catch { /* ignore */ } };
 function initBackGuard() {
   try {
     const hs = history.state;
-    if (!(hs && (hs.cxh || hs.cxg || 'op' in hs || 'lp' in hs))) { const base = location.pathname + location.search, h0 = location.hash; history.replaceState({ cxg: 1 }, '', base); history.pushState({ cxh: 1 }, '', base + h0); }
+    if (hs && (hs.cxg || hs.cxh)) { curD = hs.cxg ? 0 : (hs.d == null ? 1 : hs.d); }
+    else if (!(hs && ('op' in hs || 'lp' in hs))) { const base = location.pathname + location.search, h0 = location.hash; history.replaceState({ cxg: 1, d: 0 }, '', base); history.pushState({ cxh: 1, d: 1 }, '', base + h0); curD = 1; }
+    /* Chrome ignores ("skips") history entries a page adds while the visitor is NOT touching it. So extra guard entries are added
+       right inside the visitor's own tap / key press, up to GUARD_DEPTH deep. Then 1st Back = scroll to top, 2nd Back = the box, 3rd = leave. */
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, refillGuards, { capture: true, passive: true }));
   } catch { /* ignore */ }
-  new MutationObserver(syncSoon).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  new MutationObserver(ms => { for (const m of ms) { const t = m.target; if (t === document.body || (t.id === 'lb') || (t.classList && t.classList.contains('modal'))) { syncSoon(); return; } } }).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+}
+function guardHit(newD) {
+  if (exitOpen) { exitOpen = false; try { history.go(-leaveSteps(newD)); } catch { /* ignore */ } return; }   /* Back pressed while the box is open: really leave */
+  closeTopLayer(); closeOffer(true); closeList(true); pushedLayers = 0;
+  curD = newD; if (curD === 0) pushGuard();                                  /* nothing left below: put a guard back (more are added on the next tap) */
+  if (scrollY > 80 && Date.now() > toTopUntil) { toTopUntil = Date.now() + 1000; try { history.replaceState(history.state, '', location.pathname + location.search + '#home'); } catch { /* ignore */ } try { scrollTo({ top: 0, behavior: 'smooth' }); } catch { scrollTo(0, 0); } return; }
+  showExit(true);
 }
 addEventListener('popstate', e => {
   if (backSkip > 0) { backSkip--; return; }
   const st = e.state || {};
-  if (st.cxg) {   /* reached the entry below the website: ask before leaving */
-    if (exitOpen) { exitOpen = false; try { history.back(); } catch { /* ignore */ } return; }
-    try { history.pushState({ cxh: 1 }, '', location.pathname + location.search); } catch { /* ignore */ }
-    closeTopLayer(); closeOffer(true); closeList(true); pushedLayers = 0; showExit(true); return;
+  if (st.cxg || st.cxh) {
+    const nd = st.cxg ? 0 : (st.d == null ? 1 : st.d);
+    if (nd < curD) { guardHit(nd); return; }                                 /* stepped down onto a guard entry */
+    curD = nd; if (exitOpen) showExit(false);
+    if (pushedLayers > 0) { pushedLayers--; closeTopLayer(); return; }
+    closeOffer(true); closeList(true); return;
   }
   if (exitOpen) showExit(false);
   if (pushedLayers > 0) { pushedLayers--; closeTopLayer(); return; }   /* a popup / photo viewer / menu was open: close only that */
@@ -490,7 +536,7 @@ function bindForms(root) {
 }
 function openEnq(pid, type) {
   const p = products.find(x => x.id === pid);
-  $('#enqBody').innerHTML = `<div class="formcard"><h3>${u('enqTitle')}</h3>${p ? `<p style="margin-top:6px;font-weight:600;color:var(--gold)">${esc(p.nameTa || '')} ${esc(p.name)}</p>` : ''}${enquiryForm(type || 'general', pid || '')}</div>`;
+  $('#enqBody').innerHTML = `<div class="formcard"><h3>${u('enqTitle')}</h3>${p ? `<p style="margin-top:6px;font-weight:600;color:var(--gold)">${esc(p.name)}</p>` : ''}${enquiryForm(type || 'general', pid || '')}</div>`;
   bindForms($('#enqBody')); closeModals(); $('#enqModal').classList.add('open');
 }
 /* ---- video control: nothing may keep playing once its viewer is closed ---- */
@@ -501,8 +547,8 @@ function openProduct(id) {
   const msg = `Hi, I would like details about: ${p.name}${p.nameTa ? ' (' + p.nameTa + ')' : ''}`;
   $('#pBody').innerHTML = `<div class="pd" style="padding:22px"><div><div class="pd-main" id="pdMain">${badgeHtml(p)}${imgs.length ? `<img src="${esc(imgs[0])}" alt="${esc(p.name)}" id="pdImg" ${isVid(imgs[0]) ? 'hidden' : ''}><video id="pdVid" ${isVid(imgs[0]) ? `src="${esc(imgs[0])}"` : 'hidden'} ${isVid(imgs[0]) && vidSound(imgs[0]) ? '' : 'muted'} loop autoplay playsinline controls></video>` : `<div class="ph" style="height:100%"><span class="em" style="font-size:110px">${esc(c.icon || '🛍️')}</span></div>`}</div>
     ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((s, i) => `<button class="${i ? '' : 'on'}" data-th="${i}" aria-label="Photo ${i + 1}">${isVid(s) ? vidThumb(s) : `<img src="${esc(s)}" alt="">`}</button>`).join('')}</div>` : ''}</div>
-    <div><span class="ccat">${esc(c.icon || '')} ${esc(c.name || '')}</span><h1>${bi(p.nameTa, p.name)}</h1>${priceHtml(p)}
-    <p class="desc">${bi(p.descriptionTa, p.description || p.subtitle)}</p>
+    <div><span class="ccat">${esc(c.icon || '')} ${esc(c.name || '')}</span><h1>${esc(p.name)}</h1>${priceHtml(p)}
+    <p class="desc">${esc(p.description || p.subtitle || '')}</p>
     ${C.site.showAvail === true ? `<div class="avail"><div>${p.retail ? '✅' : '⛔'}<span><b>${bi(U.retail[0], U.retail[1])}</b>${p.retail ? bi(U.retailAv[0], U.retailAv[1]) : 'Not available'}</span></div>
     <div>${p.wholesale ? '✅' : '⛔'}<span><b>${bi(U.wholesale[0], U.wholesale[1])}</b>${p.wholesale ? bi(U.wholesaleAv[0], U.wholesaleAv[1]) : 'Not available'}${p.wholesaleNote ? `<br><small style="color:var(--muted)">${esc(p.wholesaleNote)}</small>` : ''}</span></div></div>` : ''}
     <div class="acts"><button class="btn gold" data-enq="${esc(p.id)}"><span class="t">${u('enquire')}</span></button>${waBtn('', msg)}${callBtn('dark')}</div></div></div>`;
@@ -614,8 +660,17 @@ function afterRender() {
     $$('#masonry .gi').forEach(g => { const show = b.dataset.c === 'all' || g.dataset.gcat === b.dataset.c; g.classList.toggle('hide', !show); if (show) { g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop'); } }); };
   observe($('#view')); tilt($('#view'));
   if (spy) spy.disconnect();
-  spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const id = e.target.id; $$('[data-nav]').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id)); const qa = $('.qnav a.on'), qn = $('.qnav'); if (qa && qn && qn.offsetParent) qn.scrollTo({ left: qa.offsetLeft - (qn.clientWidth - qa.offsetWidth) / 2, behavior: 'smooth' }); } }), { rootMargin: '-35% 0px -60% 0px' });
+  spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const id = e.target.id; urlFollow(id); $$('[data-nav]').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id)); const qa = $('.qnav a.on'), qn = $('.qnav'); if (qa && qn && qn.offsetParent) qn.scrollTo({ left: qa.offsetLeft - (qn.clientWidth - qa.offsetWidth) / 2, behavior: 'smooth' }); } }), { rootMargin: '-35% 0px -60% 0px' });
   $$('#view [id]').forEach(el => { if (NAV.some(n => n[1] === '#' + el.id)) spy.observe(el); });
+}
+/* the address bar follows the visitor: scrolling or tapping a menu item changes the URL to #home / #gallery / #about ... (replaceState = no extra Back steps) */
+function urlFollow(id) {
+  try {
+    const h = location.hash;
+    if (h && !NAV.some(n => n[1] === h) && h !== '#') return;   /* an offer / list / layer is open: leave its own address alone */
+    if (h === '#' + id) return;
+    history.replaceState(history.state, '', location.pathname + location.search + '#' + id);
+  } catch { /* ignore */ }
 }
 let animMode = 'full';
 (function () {
@@ -771,7 +826,7 @@ function applyUI() {
   st.setProperty('--gal-cols-m', n('uiGalColsM', 1, 3)); st.setProperty('--gal-cols-d', n('uiGalColsD', 3, 5));
   st.setProperty('--sec-pad', n('uiSecPad', 16, 140) + 'px'); st.setProperty('--r', n('uiRadius', 0, 40) + 'px');
   const col = (k, v) => { const x = String(C.site[k] || ''); if (/^#[0-9a-f]{6}$/i.test(x)) st.setProperty(v, x); else st.removeProperty(v); };
-  col('uiColorBrown', '--brown'); col('uiColorBrown2', '--brown2'); col('uiColorGold', '--gold'); col('uiColorGold2', '--gold2'); col('uiColorCream', '--cream');
+  col('uiColorBrown', '--brown'); col('uiColorBrown2', '--brown2'); col('uiColorGold', '--gold'); col('uiColorGold2', '--gold2'); col('uiColorCream', '--cream'); col('uiBtnGlass1', '--bg1'); col('uiBtnGlass2', '--bg2'); col('uiBtnHover', '--bh'); col('uiBtnLine', '--bl'); col('uiBtnLineBg', '--blbg');
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = /^#[0-9a-f]{6}$/i.test(String(C.site.uiColorBrown || '')) ? C.site.uiColorBrown : '#4a2f20';
   document.documentElement.dataset.fit = C.site.imgFit === 'cover' ? 'cover' : 'contain';
   ['hero', 'products', 'gallery', 'offers', 'about'].forEach(a => { const v = C.site['imgFit' + a[0].toUpperCase() + a.slice(1)]; document.documentElement.dataset['fit' + a[0].toUpperCase() + a.slice(1)] = v === 'cover' ? 'cover' : 'contain'; });
@@ -903,14 +958,15 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => { if (e.target.id === 'rvForm') { e.preventDefault(); submitReviewForm(e.target); } });
 document.addEventListener('input', e => { if (e.target.id !== 'rvText') return; const n = e.target.value.length, c = $('#rvCnt'), b = $('#rvBar'); if (c) { c.textContent = n + ' / ' + RV_MAX; c.classList.toggle('warn', n >= RV_MAX - 40); } if (b) b.style.width = Math.min(100, n / RV_MAX * 100) + '%'; });
 
-let lastY = scrollY, ticking = false;
+let lastY = scrollY, ticking = false; const sEl = {};
 let fabT = 0;
 function onScroll() {
   ticking = false;
   if (C && C.site.waAutoHide === true && innerWidth < 760) { const f = $('.fab'); if (f) { f.classList.add('away'); clearTimeout(fabT); fabT = setTimeout(() => f.classList.remove('away'), 650); } }
-  const y = scrollY, h = document.documentElement.scrollHeight - innerHeight, root = document.documentElement;
-  $('#progress').style.width = (h > 0 ? y / h * 100 : 0) + '%';
-  const t = $('#top'); if (t) t.classList.toggle('scrolled', y > 10); const up = $('#toTop'); if (up) up.classList.toggle('show', y > 600);
+  const y = scrollY, root = document.documentElement;
+  if (!sEl.p || !sEl.p.isConnected) { sEl.p = $('#progress'); sEl.t = $('#top'); sEl.u = $('#toTop'); }
+  if (sEl.p && sEl.p.offsetParent !== null) { const h = root.scrollHeight - innerHeight; sEl.p.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0).toFixed(4) + ')'; }
+  const t = sEl.t; if (t) { const on = y > 10; if (on !== sEl.ts) { sEl.ts = on; t.classList.toggle('scrolled', on); } } const up = sEl.u; if (up) { const on = y > 600; if (on !== sEl.us) { sEl.us = on; up.classList.toggle('show', on); } }
   const dy = y - lastY; if (Math.abs(dy) > 4) { const d = dy > 0 ? 'down' : 'up'; if (root.dataset.dir !== d) root.dataset.dir = d; lastY = y; }
   if (animMode === 'full' && document.documentElement.dataset.perf !== 'lite' && y < 1100) { const hb = $('.hero-box'); if (hb) hb.style.setProperty('--py', Math.min(y * (innerWidth < 760 ? .1 : .2), 80).toFixed(1) + 'px'); }
 }
@@ -1036,7 +1092,7 @@ boot();
     const SEL = '.cats .cat, .card[data-pcat], .of-card, .fest-s, .gi, .why > *, .stat, .rwc, .testi > *, .ci';
     const R = document.documentElement; let t = 0, n = 0, io = null, ro = null;
     const vis = new Set(); let capQ = 0;
-    const cap = () => { if (capQ) return; capQ = requestAnimationFrame(() => { capQ = 0; const mid = innerHeight / 2; [...vis].map(el => { const r = el.getBoundingClientRect(); return [Math.abs(r.top + r.height / 2 - mid), el]; }).sort((x, y) => x[0] - y[0]).forEach((x, i) => x[1].classList.toggle('gl-v', i < 10)); }); };
+    const cap = () => { if (capQ) return; capQ = requestAnimationFrame(() => { capQ = 0; const mid = innerHeight / 2; [...vis].map(el => { const r = el.getBoundingClientRect(); return [Math.abs(r.top + r.height / 2 - mid), el]; }).sort((x, y) => x[0] - y[0]).forEach((x, i) => x[1].classList.toggle('gl-v', i < 12)); }); };
     const site = () => { const c = window.__cxC; return c && c.site ? c.site : {}; };
     const DEFC = ['#ff3b6b', '#ffb02e', '#3ddc84', '#3fb4ff', '#a78bfa'];
     function apply() {
@@ -1068,5 +1124,31 @@ boot();
     new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(x => x.nodeType === 1 && !x.classList.contains('gbl') && !x.classList.contains('gfx')))) later(); }).observe(document.getElementById('site') || document.body, { childList: true, subtree: true });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
     addEventListener('load', later);
+  } catch (e) { /* decoration only */ }
+})();
+
+/* ---------- v2.3 mouse experience (laptop / PC only; touch screens never run this) ----------
+   soft light that follows the mouse, magnetic buttons, click ripple. All moves use transform / opacity only (GPU), one rAF at a time, paused when the tab is hidden. */
+(function () {
+  try {
+    const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+    document.addEventListener('pointerdown', e => {
+      const b = e.target.closest && e.target.closest('.btn'); if (!b || b.closest('.exit-btns')) return;
+      const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, i = document.createElement('i'); i.className = 'rip';
+      i.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+      b.appendChild(i); i.addEventListener('animationend', () => i.remove(), { once: true }); setTimeout(() => i.remove(), 900);
+    }, { passive: true });
+    if (!fine || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const glow = document.createElement('div'); glow.className = 'mouse-glow'; glow.setAttribute('aria-hidden', 'true'); document.body.appendChild(glow);
+    let mx = -300, my = -300, q = 0, mag = null;
+    const draw = () => { q = 0; glow.style.transform = 'translate3d(' + (mx - 150) + 'px,' + (my - 150) + 'px,0)'; };
+    addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY; if (!q) q = requestAnimationFrame(draw); glow.classList.add('on');
+      const b = e.target.closest && e.target.closest('.btn.gold,.btn.glass,.btn.wa,.btn.line,.btn.dark,.btn.light');
+      if (mag && mag !== b) { mag.style.removeProperty('--tx'); mag.style.removeProperty('--ty'); }
+      mag = b && !b.closest('.exit-btns') ? b : null;
+      if (mag) { const r = mag.getBoundingClientRect(); mag.style.setProperty('--tx', ((e.clientX - r.left) / r.width - .5) * 8 + 'px'); mag.style.setProperty('--ty', ((e.clientY - r.top) / r.height - .5) * 6 + 'px'); }
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => { glow.classList.remove('on'); if (mag) { mag.style.removeProperty('--tx'); mag.style.removeProperty('--ty'); mag = null; } });
   } catch (e) { /* decoration only */ }
 })();

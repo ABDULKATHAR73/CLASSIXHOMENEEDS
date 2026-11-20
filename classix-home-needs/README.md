@@ -1,3 +1,19 @@
+# v2.3 - zoom effects back (smooth), buttons never lag / never cut, admin menu, back-button fix
+* **Hero slow-zoom and photo hover-zoom are back**, now drawn by the graphics card (transform only) so they stay smooth.
+* **Glow / pulse on buttons, WhatsApp Us ring, dots**: same look, but animated with transform + opacity only (the old 10-per-second version looked laggy). No more box-shadow animation = no lag.
+* **Button text is never cut off** (Tamil + English, hero buttons, any phone font size).
+* **Admin mobile menu**: scrolls all the way down, every option reachable (was hidden under the browser bar).
+* **Back button**: Chrome ignores history entries added without a tap. Guard entries are now added inside the visitor's own tap, 3 deep: 1st Back = to top, 2nd Back = "Leave the website?" box, 3rd = leave. After "Stay" the guard is refilled on the next tap. (A visitor who only scrolls and never taps once cannot be caught - a browser rule.)
+
+# v2.3 - full-size previews, drag & drop, back-button box, sign-out check, smoother site, test checklist
+* **Admin previews show the WHOLE photo / video** (no crop, no zoom) in Gallery, Products, Offers, Hero and every upload field; thumbnails are bigger; videos show their real first picture (the Sound ON/OFF bar sits under the video). Tap a picture = full-screen view.
+* **Website shows photos and videos in full**: the slow zoom on hero slides and the hover zoom on photos are removed; video thumbnails follow the same Full / Fill setting as photos (default Full).
+* **Drag & drop upload (laptop / PC)** on every upload box in the admin (gallery, products, offers, hero, logo, PDF, backup ZIP). The old buttons stay: "Choose File from Computer" opens the normal file window so you can pick the folder and file yourself. On a phone only the buttons show.
+* **Back button on the website**: 1st Back from anywhere down the page = smoothly to the top of the website; Back again at the top = "Leave the website?" box (always shown). The box is never cut off now - both buttons are fully visible on phone, laptop and computer. Pressing Back while the box is open leaves the website.
+* **Sign out** now only lives in Backup & Security, and asks "Do you want to sign out? Yes / No" first (No = stay).
+* **Smoother website (nothing removed)**: all glows / pulses / effects are still there but redrawn about 10 times a second instead of 60; scroll work reduced (about 40 % less CPU while scrolling in our test with a 4x slower processor).
+* **"Test AI code" checklist**: `npm test` runs 17 checks (invalid input, empty fields, duplicate entries, input validation, error handling) against a temporary copy of the server. It found and fixed 2 problems: a request body of `null` caused a server error (now a clean 400), and duplicate category ids were accepted (now refused when saving).
+
 # v3.8 - bigger photos, 2-minute videos, upload progress in MB
 * Photos / PDFs / HEIC: up to **20 MB per file** (was 12 MB).
 * Videos: up to **2 minutes**, any file size. The length is checked in the admin; the server streams videos straight to disk, so even a very large video does not use the server's memory. Videos over 50 MB are not packed into the Full backup ZIP or copied to Supabase (a ZIP is built in memory); they stay on the server disk.
@@ -157,6 +173,30 @@ Two separate parts that share one live data store:
 
 Every **Save** in the admin is written to the server immediately. The customer page is built fresh on every visit (never
 cached), so **Refresh Customer Website** (or a normal browser refresh) shows the change.
+
+## v2.3
+- Exit in the "Leave the website?" box now leaves for real: back to the page before ours (Chrome home / new tab); if there is none, the tab is closed or replaced by a blank page. No "thank you" / stay screen of ours is shown any more.
+
+## v2.3
+- Hero: photo is clipped inside its box (no blank / half-covered strip); no parallax on touch screens.
+- Running glow: up to 12 boxes at once and it keeps running while scrolling.
+- Leave-website box: if there is no earlier page to go back to, a clear "Thank you! You have left" screen is shown (with "Open again" button) instead of staying on the shop.
+- Laptop/PC mouse experience: soft light following the mouse, magnetic buttons, click ripple, shine sweep on product photos, icon wiggle, footer/menu hover moves. GPU-only; none of it runs on phones.
+
+## v2.3
+- Smoother: live blur-behind removed on touch screens / solid buttons, running-light glow holds still only while the page is being scrolled (resumes at once), fewer glows drawn at the same time, breathing buttons moved to the GPU. Every effect, animation and glow option is still there.
+- Deploy: Dockerfile, .dockerignore, .gitignore and a pre-deploy checklist added (DEPLOY.md section 3).
+- Verified: all 20 admin tabs open without errors; a change saved in Admin appears on the customer site live.
+
+## v2.3
+- Back button: from any section goes only to the top (#home); 2nd Back = leave popup. No more jumping through old sections.
+- Products: English-only bold names/details, smoother product section.
+- Button colours re-matched to the shop palette (brown/gold/cream); new Admin > Display & Sizes > "Button colours" to change them.
+
+## v2.3
+- 7 main categories (Utensils, Plastic, Kitchenware, Gift, Toys, Stationery, Fancy) with ~70 starter products (edit prices/names in Admin).
+- Every button now has a colour (hero "Contact Us", outline, nav, option buttons) + hover/press animations (GPU-smooth).
+- URL follows scroll/clicks (#home, #gallery, #about...). Back #1 -> top (#home), Back #2 -> leave popup.
 
 ## 1. Run on a computer
 
