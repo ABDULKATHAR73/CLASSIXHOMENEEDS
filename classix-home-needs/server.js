@@ -18,6 +18,8 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const { Worker } = require('worker_threads');
 const T = require('./lib/typography');
+const SEO = require('./lib/seo');
+const BOOT_AT = Date.now();
 const { isHeic } = require('./lib/heic');
 
 /* ------------------------------------------------------------------ config */
@@ -41,7 +43,7 @@ const OLD_DEFAULT_LOGO = '/uploads/logo.jpg';
 
 let ADMIN_PATH = String(process.env.ADMIN_PATH || '/admin').trim().replace(/\/+$/, '');
 if (!ADMIN_PATH.startsWith('/')) ADMIN_PATH = '/' + ADMIN_PATH;
-if (ADMIN_PATH === '' || ['/', '/api', '/assets', '/uploads', '/robots.txt'].includes(ADMIN_PATH)) {
+if (ADMIN_PATH === '' || ['/', '/api', '/assets', '/uploads', '/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt', '/products', '/location', '/product', '/category', '/index.html', '/healthz', '/favicon.ico'].includes(ADMIN_PATH)) {
   console.error('ADMIN_PATH is not allowed: ' + ADMIN_PATH);
   process.exit(1);
 }
@@ -58,7 +60,7 @@ const APP_VERSION = (() => { try { return require('./package.json').version; } c
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8', '.pfb': 'application/octet-stream', '.ttf': 'font/ttf', '.woff': 'font/woff', '.woff2': 'font/woff2',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.txt': 'text/plain; charset=utf-8'
+  '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 const TEXTY = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt']);
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -207,6 +209,10 @@ function normalize(c) {
   { const seen = new Set(); for (const x of o.offers) { if (!x || typeof x !== 'object') continue; let id = String(x.id || '').replace(/[^\w-]/g, ''); if (!id || seen.has(id)) id = 'o' + crypto.randomBytes(4).toString('hex'); seen.add(id); x.id = id; } }
   for (const k of ['phones', 'address', 'hours']) if (!Array.isArray(o.shop[k])) o.shop[k] = o.shop[k] ? [String(o.shop[k])] : [];
   if (!o.shop.phones.length) o.shop.phones = [''];
+  /* v2.6: the shop's official address (owner's wording). Old data that still says "Kottampatti Main Road" / has no Canara Bank line is corrected once; a later edit in the admin that already contains the Canara Bank line is kept. */
+  { const a = o.shop.address.join(' ');
+    if (/Kottampatti Main Road/i.test(a) || !/canara/i.test(a)) o.shop.address = ['Old Canara Bank Building', 'RC School Complex', 'Kottampatti Road', 'Natham - 624 401', 'Dindigul Dist., Tamil Nadu'];
+    if (/Kottampatti Main Road/i.test(String(o.shop.mapQuery || '')) || !String(o.shop.mapQuery || '').trim()) o.shop.mapQuery = 'Classix Home Needs, Old Canara Bank Building, RC School Complex, Kottampatti Road, Natham 624401'; }
   return o;
 }
 
@@ -325,6 +331,7 @@ function saveContent(next) {
     const out = normalize({ ...next, v });
     await writeJSONAtomic(CONTENT_FILE, out);
     content = out;
+    try { SEO.pingIndexNow(() => content, { base: SITE_BASE_NOW() }, BOOT_AT); } catch { /* optional */ }
     return out;
   });
 }
@@ -967,32 +974,87 @@ const verCache = new Map();
 function fileVer(file) {
   try { const st = fs.statSync(file), k = file + st.mtimeMs + st.size; const c = verCache.get(file); if (c && c.k === k) return c.v; const v = Math.round(st.mtimeMs).toString(36) + st.size.toString(36); verCache.set(file, { k, v }); return v; } catch { return '0'; }
 }
+/* shared bits the search-engine layer (lib/seo.js) needs */
+const SITE_BASE_NOW = () => (PUBLIC_URL || String(process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, ''));
+function SEO_CTX(c, o = {}) {
+  const base = o.base !== undefined ? o.base : SITE_BASE_NOW();
+  const abs = o.abs || (u => (base && String(u).startsWith('/') ? base + u : u));
+  const si = c.site || {}, lg = si.logo || DEFAULT_LOGO, custom = lg !== DEFAULT_LOGO;
+  return { names: [], desc: '', title: '', modified: SEO.stamp(c, BOOT_AT), squareIcon: custom ? lg : '/assets/icon-512.png', logoPath: lg,
+    ogImage: abs(custom ? lg : '/assets/og-default.png'), ...o, base, abs };
+}
 const pageCache = new WeakMap();
+const seoPageCache = new WeakMap();
 async function renderCustomerPage(req, res) {
   const hit = pageCache.get(content);
   if (hit && hit.rv === rvVer && hit.sv === fileVer(path.join(ROOT, 'public', 'assets', 'site.js')) + fileVer(path.join(ROOT, 'public', 'assets', 'site.css')) && hit.t === fileVer(path.join(ROOT, 'public', 'index.html'))) return send(req, res, 200, hit.html, hit.h);
   let tpl = await fsp.readFile(path.join(ROOT, 'public', 'index.html'), 'utf8');
   const c = content, s = c.shop, si = c.site;
-  const title = String(si.seoTitle || '').trim() || `${s.name} | ${s.nameTa || ''} – Retail & Wholesale, ${s.city || ''}`;
-  const desc = String(si.seoDesc || '').trim() || `${s.name}, ${s.city || ''} – ${s.tagline || 'retail & wholesale store'}. ${si.heroTitleTa || ''}`.trim();
+  const SITE_BASE = (PUBLIC_URL || String(process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, ''));
+  const defTitle = `${s.name}, ${s.city || ''} | ${s.nameTa || ''} – Retail & Wholesale`;
+  const title = String(si.seoTitle || '').trim() || defTitle;
+  const adr = (Array.isArray(s.address) ? s.address : []).slice(0, 3).join(', ');
+  const desc = String(si.seoDesc || '').trim() || `${s.name} – ${adr}${adr ? ', ' : ''}${s.city || ''}. ${s.tagline || 'Retail & wholesale store'}. ${s.nameTa || ''}`.trim();
   const seed = JSON.stringify({ ...c, reviews: publicReviews() }).replace(/</g, '\\u003c').split(String.fromCharCode(0x2028)).join('\\u2028').split(String.fromCharCode(0x2029)).join('\\u2029');
   const logoPath = si.logo || DEFAULT_LOGO, logo = escHtml(logoPath);
-  const icon = logoPath === DEFAULT_LOGO ? '/assets/icon-512.png' : logoPath;
+  const customLogo = logoPath !== DEFAULT_LOGO;
+  const icon = customLogo ? logoPath : '/assets/icon-512.png';
   const abs = u => PUBLIC_URL && u.startsWith('/') ? PUBLIC_URL + u : u;
   const sv = fileVer(path.join(ROOT, 'public', 'assets', 'site.js')), cv = fileVer(path.join(ROOT, 'public', 'assets', 'site.css'));
+  /* ---- Google / sharing data: names people search, shop details, logo ---- */
+  const abs2 = u => (SITE_BASE && String(u).startsWith('/') ? SITE_BASE + u : u);
+  const squareIcon = customLogo ? logoPath : '/assets/icon-512.png';
+  const names = SEO.names(c);
+  const addrLines = Array.isArray(s.address) ? s.address : [String(s.address || '')];
+  const ogImage = abs2(customLogo ? logoPath : '/assets/og-default.png');
+  const X = SEO_CTX(c, { base: SITE_BASE, abs: abs2, names, desc, title, ogImage, squareIcon, logoPath });
+  const ld = SEO.homeLd(c, X);
+  const gv = String(si.googleVerify || process.env.GOOGLE_SITE_VERIFICATION || '').trim().replace(/[^\w-]/g, '');
+  const hl = SITE_BASE ? `<link rel="alternate" hreflang="ta" href="${escHtml(SITE_BASE + '/')}"><link rel="alternate" hreflang="en" href="${escHtml(SITE_BASE + '/')}"><link rel="alternate" hreflang="x-default" href="${escHtml(SITE_BASE + '/')}">` : '';
+  const seoHead = (SITE_BASE ? `<link rel="canonical" href="${escHtml(SITE_BASE + '/')}"><meta property="og:url" content="${escHtml(SITE_BASE + '/')}">` : '') + hl
+    + `<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"><meta property="og:site_name" content="${escHtml(s.name)}"><meta property="og:locale" content="ta_IN"><meta property="og:locale:alternate" content="en_IN"><meta property="og:image:alt" content="${escHtml(s.name + ' – ' + (s.city || ''))}">`
+    + `<meta name="twitter:card" content="${customLogo ? 'summary' : 'summary_large_image'}"><meta name="twitter:title" content="${escHtml(title)}"><meta name="twitter:description" content="${escHtml(desc)}"><meta name="twitter:image" content="${escHtml(ogImage)}"><meta name="application-name" content="${escHtml(s.name)}"><meta name="format-detection" content="telephone=yes">`
+    + (customLogo ? '' : '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
+    + (gv ? `<meta name="google-site-verification" content="${escHtml(gv)}">` : '')
+    + (/^[\w-]{20,60}$/.test(String(process.env.BING_SITE_VERIFICATION || '').trim()) ? `<meta name="msvalidate.01" content="${escHtml(String(process.env.BING_SITE_VERIFICATION).trim())}">` : '')
+    + `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` + SEO.NOJS_CSS;
   tpl = tpl.replace('{{SPLASH_MARK}}', `<img class="splash-logo" src="${logo}" alt="" decoding="async" fetchpriority="high">`)
-    .replace('{{ICON}}', `<link rel="icon" href="${escHtml(icon)}"><link rel="apple-touch-icon" href="${escHtml(icon)}"><link rel="preload" as="image" href="${logo}">`)
-    .replace('{{TYPO_FONTS}}', () => `<link rel="stylesheet" href="${escHtml(T.fontsHref(c.site.typo ? c.site.typo : T.resolve(c.site)))}">`)
+    .replace('{{ICON}}', () => (customLogo
+        ? `<link rel="icon" href="${escHtml(icon)}"><link rel="apple-touch-icon" href="${escHtml(icon)}">`
+        : `<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png"><link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">`)
+      + `<link rel="manifest" href="/manifest.webmanifest"><link rel="preload" as="image" href="${logo}">` + seoHead)
+    .replace('{{TYPO_FONTS}}', () => { const fh = escHtml(T.fontsHref(c.site.typo ? c.site.typo : T.resolve(c.site))); return `<link rel="stylesheet" href="${fh}" media="print" data-cxfont><noscript><link rel="stylesheet" href="${fh}"></noscript>`; })
     .replace('{{TYPO_STYLE}}', () => `<style id="cx-typo">${T.css(T.resolve(c.site))}</style>`)
-    .replace('{{SHOPNAME}}', escHtml(s.name)).replace('{{OGIMG}}', `<meta property="og:image" content="${escHtml(abs(icon))}">`)
-    .replace('/assets/site.css', '/assets/site.css?v=' + cv).replace('/assets/site.js', '/assets/site.js?v=' + sv);
-  tpl = tpl.replace(/\{\{TITLE\}\}/g, escHtml(title)).replace(/\{\{DESC\}\}/g, escHtml(desc))
+    .replace('{{SHOPNAME}}', escHtml(s.name)).replace('{{OGIMG}}', `<meta property="og:image" content="${escHtml(ogImage)}">`)
+    .replace('/assets/site.css', '/assets/site.css?v=' + cv).replace(/\/assets\/site\.js(?=")/g, '/assets/site.js?v=' + sv);
+  tpl = tpl.replace('{{PRERENDER}}', () => SEO.homeHtml(c, X)).replace(/\{\{TITLE\}\}/g, escHtml(title)).replace(/\{\{DESC\}\}/g, escHtml(desc))
     .replace('{{SEED}}', () => `<script id="seed" type="application/json">${seed}</script>`);
   const h = { 'Content-Type': MIME['.html'], ...NO_STORE, ETag: '"p' + fileVer(path.join(ROOT, 'public', 'index.html')) + '-' + (content.v || 0) + '-' + rvVer + '-' + sv + cv + '"',
     'Content-Security-Policy': "default-src 'self'; media-src 'self' blob: data: https:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
   pageCache.set(content, { rv: rvVer, sv: sv + cv, t: fileVer(path.join(ROOT, 'public', 'index.html')), html: tpl, h });
   send(req, res, 200, tpl, h);
+}
+function seoNames() { return SEO.names(content); }
+/* crawlable pages: /products, /category/<id>/<name>, /product/<id>/<name> – built from the same content the admin edits */
+async function renderSeoPage(req, res, p, base) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return notFound(req, res);
+  let m = seoPageCache.get(content); if (!m) { m = new Map(); seoPageCache.set(content, m); }
+  const key = base + '|' + p;
+  let r = m.get(key);
+  if (!r) {
+    const X = SEO_CTX(content, { base, names: seoNames() });
+    const o = SEO.page(content, X, p);
+    if (!o) return notFound(req, res);
+    r = o.status === 200 ? { status: 200, html: o.html, etag: '"s' + content.v + '-' + crypto.createHash('md5').update(key + APP_VERSION).digest('hex').slice(0, 10) + '"' } : o;
+    if (m.size > 600) m.clear(); m.set(key, r);
+  }
+  if (r.status === 301) { res.writeHead(301, baseHeaders({ Location: r.to, 'Cache-Control': 'public, max-age=3600' })); return res.end(); }
+  if (r.status !== 200) return notFound(req, res);
+  const h = { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', ETag: r.etag,
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'", 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
+  if (req.headers['if-none-match'] === r.etag) { res.writeHead(304, baseHeaders({ ETag: r.etag, 'Cache-Control': 'no-cache' })); return res.end(); }
+  return send(req, res, 200, r.html, h);
 }
 async function renderAdminPage(req, res) {
   let tpl = await fsp.readFile(path.join(ROOT, 'admin', 'index.html'), 'utf8');
@@ -1043,11 +1105,30 @@ async function handle(req, res) {
   if (p === '/api/review' && req.method === 'POST') { try { return await submitReview(req, res); } catch (e) { return sendJSON(req, res, e.status || 500, { error: 'Server error' }); } }
   /* ---- public (read-only) ---- */
   if (req.method !== 'GET' && req.method !== 'HEAD') return notFound(req, res);
-  if (p === '/' || p === '/index.html') return renderCustomerPage(req, res);
+  if (p === '/') return renderCustomerPage(req, res);
   if (p === '/api/ver') return sendJSON(req, res, 200, { v: content.v });
   if (p === '/api/content') return sendJSON(req, res, 200, publicContent());
-  if (p === '/favicon.ico') { const lg = (content.site && content.site.logo) || DEFAULT_LOGO; const to = lg === DEFAULT_LOGO ? '/assets/icon-512.png' : lg; if (/^\/(uploads|assets)\/[\w.-]+$/.test(to)) { res.writeHead(302, { Location: to, 'Cache-Control': 'public, max-age=3600' }); return res.end(); } return send(req, res, 204, '', { 'Cache-Control': 'public, max-age=3600' }); }
-  if (p === '/robots.txt') return send(req, res, 200, 'User-agent: *\nAllow: /\n', { 'Content-Type': MIME['.txt'], 'Cache-Control': 'no-cache' });
+  const reqBase = () => PUBLIC_URL || String(process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '') || (() => { const h = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase(); const pr = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https' ? 'https' : 'http'; return /^[a-z0-9.-]+(:\d{1,5})?$/.test(h) ? pr + '://' + h : 'http://localhost'; })();   /* host is checked so a fake Host header can never poison sitemap / canonical links */
+  if (p === '/favicon.ico') {
+    const lg = (content.site && content.site.logo) || DEFAULT_LOGO;
+    if (lg === DEFAULT_LOGO) { try { return send(req, res, 200, await fsp.readFile(path.join(ROOT, 'public', 'assets', 'favicon.ico')), { 'Content-Type': MIME['.ico'], 'Cache-Control': 'public, max-age=86400' }); } catch { /* fall through */ } }
+    if (/^\/(uploads|assets)\/[\w.-]+$/.test(lg)) { res.writeHead(302, { Location: lg, 'Cache-Control': 'public, max-age=3600' }); return res.end(); }
+    return send(req, res, 204, '', { 'Cache-Control': 'public, max-age=3600' });
+  }
+  if (p === '/manifest.webmanifest') {
+    const sh = content.shop || {}, lg = (content.site && content.site.logo) || DEFAULT_LOGO, custom = lg !== DEFAULT_LOGO;
+    const icons = custom ? [{ src: lg, sizes: '512x512', purpose: 'any' }] : [{ src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }];
+    return sendJSON(req, res, 200, { name: sh.name || 'Classix Home Needs', short_name: String(sh.name || 'Classix').slice(0, 12), start_url: '/', lang: 'ta', description: 'Classix Home Needs, Natham – retail & wholesale home needs', display: 'browser', background_color: '#fdf9f3', theme_color: '#4a2f20', icons }, { 'Content-Type': MIME['.webmanifest'], 'Cache-Control': 'public, max-age=3600' });
+  }
+  if (p === '/robots.txt' || p === '/sitemap.xml' || p === '/llms.txt' || p === '/llms-full.txt') {
+    const X = SEO_CTX(content, { base: reqBase() });
+    const ctype = p === '/sitemap.xml' ? MIME['.xml'] : MIME['.txt'];
+    const body = p === '/robots.txt' ? SEO.robots(X.base) : p === '/sitemap.xml' ? SEO.sitemap(content, X, BOOT_AT) : p === '/llms.txt' ? SEO.llms(content, { ...X, names: seoNames() }) : SEO.llmsFull(content, { ...X, names: seoNames() });
+    return send(req, res, 200, body, { 'Content-Type': ctype, 'Cache-Control': 'public, max-age=300, must-revalidate', ETag: '"s' + content.v + '-' + p.length + '-' + crypto.createHash('md5').update(X.base).digest('hex').slice(0, 8) + '"', 'X-Robots-Tag': p === '/sitemap.xml' ? 'noindex' : 'all' });
+  }
+  { const km = /^\/([a-f0-9]{32})\.txt$/.exec(p); if (km && km[1] === SEO.keyFor(reqBase())) return send(req, res, 200, km[1], { 'Content-Type': MIME['.txt'], 'Cache-Control': 'public, max-age=86400' }); }
+  if (p === '/index.html') { res.writeHead(301, { Location: '/' }); return res.end(); }
+  if (p === '/products' || p === '/products/' || p === '/location' || p === '/location/' || p.startsWith('/product/') || p.startsWith('/category/')) return renderSeoPage(req, res, p, reqBase());
   if (p.startsWith('/assets/')) {
     const f = safeJoin(path.join(ROOT, 'public', 'assets'), p.slice(8)); if (!f) return notFound(req, res);
     return serveFile(req, res, f, { cache: url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600, must-revalidate' });

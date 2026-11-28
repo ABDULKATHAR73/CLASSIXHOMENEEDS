@@ -27,3 +27,7 @@ services:
         sync: false            # https://xxxx.supabase.co  (see SUPABASE-SETUP.md)
       - key: SUPABASE_SERVICE_KEY
         sync: false            # service_role / secret key - keep private
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false            # from Google Search Console (optional)
+      - key: BING_SITE_VERIFICATION
+        sync: false            # from Bing Webmaster Tools (optional)

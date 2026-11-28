@@ -1,3 +1,64 @@
+# v2.4.4 - scroll animations replay on every scroll (up and down), nothing pauses while scrolling, lighter scrolling
+* A block that leaves the screen resets and animates again when it returns; numbers count from 0 again.
+* Endless animations (glow, shine, float) keep running while scrolling. No class toggle on <html> during scroll.
+
+# v2.4.3 - product buttons never blank, smooth product scroll (all animations kept)
+* Product card running light is drawn behind the content (no mask over the buttons). Button shine uses transform only. Everything else is exactly as in v2.4.1.
+
+# v2.4.2 - product scrolling smooth (all effects kept)
+* Only the products section / product popup / all-products page were made lighter. Every other animation, glow and number count-up is exactly as before.
+* Product cards: once shown they never hide again; their light and shine rest only while the page is moving.
+* Mouse spotlight and card tilt update once per frame.
+
+# v2.4.1 - nothing hides + smooth product popup (no effect changed)
+* **Blocks / button text can no longer go blank while scrolling** (the empty "View Details" pill): sections are always painted (removed `content-visibility`), revealed blocks release their GPU layer, button text is locked visible, and a block you can still see never fades out - only blocks far away re-play their entrance. A safety check after every scroll / touch makes sure everything on screen is shown. Glow lights and entrance animations look exactly the same.
+* **Product popup is smooth:** the heavy `body:has(.modal.open)` rule (it re-styled the whole page on every open) is replaced by one light class, the live blur behind the popup is off on phones (plain dark overlay, same look), the product photo fades in instead of popping in, and layers are only promoted while the popup animates. Test on a slow phone (4x slower CPU): worst frame while opening 118 ms -> 80 ms.
+* The round WhatsApp button can show a text label (Admin > Display & Sizes). Switch the label off if you do not want it to sit over content on small phones.
+
+# v2.4.0 - FINAL launch build (SEO + full check)
+**Nothing visual changed:** glow lights, animations, effects, layout and admin are exactly as before. This build adds SEO, a safer address, a faster first screen, and was checked end to end.
+
+## What was checked (all passed)
+* **Admin covers the website:** every setting the customer site reads has a field in the admin (checked by opening all 20 admin pages in a real browser and comparing with what the site reads).
+* **5 screen sizes** (phone 360 / phone 390 / tablet 768 / laptop 1366 / desktop 1920): no sideways scrolling, no broken pictures, no console errors, no failed requests.
+* **Clicking:** about 215 buttons / links tried on phone and laptop: no errors.
+* **Crowd test:** 500 visitors at the same time = about 4,000 requests per second, 0 errors, memory about 170 MB (limit 512 MB).
+* **Security:** product / address text with script tags is escaped on every new page; fake Host headers cannot change sitemap or canonical links.
+* `npm test`: 24 checks pass.
+
+## SEO (new)
+* **Home page is real HTML for Google / Bing / AI** (heading, categories, products, offers, address, phones, hours). The animated site still replaces it in a blink, behind the loading screen.
+* **New crawlable pages:** `/products`, `/category/<id>/<name>`, `/product/<id>/<name>`, `/location` - all built from what you edit in the admin (hide a product = its page disappears).
+* **Schema:** HomeGoodsStore (address, hours, phones, Cash/UPI, Maps, categories), WebSite, Product, CollectionPage, BreadcrumbList, ContactPage.
+* **Official address everywhere:** Old Canara Bank Building, RC School Complex, Kottampatti Road, Natham 624401. Old saved data with "Kottampatti Main Road" is corrected automatically on start. Every address word (English + Tamil) is real text on `/location` and the home page.
+* **sitemap.xml** (home, products, location, every category and product, photos, stable dates), **robots.txt** (Google, Bing, ChatGPT, Claude, Perplexity, Gemini and more welcome; `/api/` closed; admin address never written), **llms.txt + llms-full.txt** for AI assistants, share picture 1200x630, IndexNow for Bing.
+* **Old SEO mistakes removed:** invalid `inLanguage` on the shop schema, one-word aliases ("CLA", "Classic"), "(Classic Home Needs)" in the title, trusting a fake Host header, cache clash between hosts, sitemap date always "today".
+* **You must do (needs your accounts):** Google Business Profile, Search Console, Bing Webmaster. Steps in `SEO-GUIDE.md`.
+
+## Faster
+* Google Fonts no longer block the first paint and `site.js` is preloaded. On a slow phone with slow fonts: first screen 1456 ms -> 984 ms, site ready 2419 ms -> 2049 ms.
+
+## Deploy checklist
+1. Upload / deploy this zip to Render (keep your existing Disk / Supabase settings and environment variables).
+2. Admin > Backup & Security: **Keep-awake ON**.
+3. Optional env: `PUBLIC_URL` (own domain), `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`.
+4. Open `/robots.txt`, `/sitemap.xml`, `/location` once to see they work. Then follow `SEO-GUIDE.md`.
+
+# v2.5 - glow never stops, calm sub-page animation, mouse light settings, layout + Google polish
+* **Glow light is always ON and can no longer get stuck.** Cause found: a hidden "busy phone" switch turned every glow light off for good if the page was slow during the first seconds (only a refresh brought it back). It is removed. Every box that is on (or near) the screen glows at the same time - no limit. A watchdog checks every 3 seconds and when the visitor comes back to the tab / page, and restarts any light the browser stopped.
+* **Sub pages** (View all products / offers / gallery / reviews, offer details): new calm animation - soft fade + small rise when opening, quick fade when closing. No side slide, no pop-in of each block.
+* **Mouse light (laptop / PC) is editable:** Admin > Display & Sizes > Mouse light: on/off, effect (soft glow, glowing ring, dot + ring, colour trail, sparkles), size, two colours, brightness, smoothness.
+* **Layout:** the arrow of "View All Products / Offers / Reviews" sits to the right of the text; long category names (e.g. Stationery in Tamil) shrink to fit instead of breaking a word.
+* **Google:** more spellings of the shop name in the Google data (Classic Home Needs, Classic Home Needs Natham, CLA, ...), llms.txt for AI assistants.
+
+# v2.4 - glow light on/off per section + faster, EST badge controls, product popup fix, shop-logo icons + Google data
+* **Glow light per section (Admin > Display & Sizes > Animations & effects):** new tick boxes for Hero, Offers banner, Categories, Products, Retail & Wholesale, Offers, Why Choose Us, Numbers, Gallery, About, Reviews, Contact, WhatsApp button, Header and Footer. Untick one = glow (running light, button glow / shine, floating lights) stops in that section only. Everything stays ON by default.
+* **Glow is faster and never freezes:** one round now takes 1.6 s (old default 2.5 s is upgraded; slider goes down to 0.6 s). The cheap glow / pulse animations keep running while the page scrolls. Weak touch phones run 8 running lights at once, other devices 12.
+* **EST badge on the About photo (Admin > Home Page Settings > About):** show / hide, LEFT-RIGHT position, TOP-BOTTOM position, size (40-220 %).
+* **Product popup fixed (phone, tablet, laptop):** the photo strip made the popup wider than the screen, so swiping photos slid the text off the left side. Popup no longer scrolls sideways; long words wrap.
+* **Icons are the shop logo:** real favicon.ico + 48 / 96 / 192 / 512 px icons, apple-touch icon and web manifest made from the shop logo. The admin tab uses the same icon (no more "A").
+* **Google:** page title now includes "Classic Home Needs"; shop data (name + other names, logo, address, phone, hours) for Google (JSON-LD), canonical link, sitemap.xml, robots.txt with sitemap, text summary for crawlers, optional Google verification code (Header & Footer > SEO). See DEPLOY.md "Google" notes below.
+
 # v2.3 - zoom effects back (smooth), buttons never lag / never cut, admin menu, back-button fix
 * **Hero slow-zoom and photo hover-zoom are back**, now drawn by the graphics card (transform only) so they stay smooth.
 * **Glow / pulse on buttons, WhatsApp Us ring, dots**: same look, but animated with transform + opacity only (the old 10-per-second version looked laggy). No more box-shadow animation = no lag.

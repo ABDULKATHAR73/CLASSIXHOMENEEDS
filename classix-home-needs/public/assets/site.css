@@ -1341,7 +1341,7 @@ html[data-fit=contain] .ph,html[data-fit=contain] .pd-main,html[data-fit=contain
 .splash p{max-width:90vw;overflow-wrap:anywhere}
 .splash.out{pointer-events:none}
 /* WhatsApp button: home page only */
-body.op-open .fab,body.menu-open .fab,body:has(.modal.open) .fab,body:has(.lb.open) .fab{display:none!important}
+body.op-open .fab,body.menu-open .fab,html.cx-modal .fab{display:none!important}
 footer{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 /* ===== v4.6: transparent logo,review form,speed ===== */
 .brand .logo.img{background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0;width:auto!important;min-width:0!important;max-width:none!important;height:calc(var(--logo,56px) - 6px)!important;display:flex;align-items:center;overflow:visible;filter:drop-shadow(0 3px 6px rgba(59,36,20,.25))}
@@ -1838,10 +1838,6 @@ video.ofd-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z
 .cx-off .btn.gold,.cx-off .btn.gold::before,.cx-off .btn.wa,.cx-off .cat .ic,.cx-off .of-top img~.of-wm,
 .cx-off .fest-s::before,.cx-off .fest-s::after,.cx-off .fest-s .fs-go::after,.cx-off .fs-fx i,.cx-off .sparks i,.cx-off .blob,
 .cx-off .rv-write,.cx-off .rv-write::after,.cx-off .rv-write i,.cx-off .strip-track,.cx-off .slide.on img,.cx-off .gl-t>.gfx>i{animation-play-state:paused!important}
-html.cx-scr .chip i,html.cx-scr .ph .em,html.cx-scr .fab .wa,html.cx-scr .fest-bar::after,html.cx-scr .fest-bar .em,
-html.cx-scr .btn.gold,html.cx-scr .btn.gold::before,html.cx-scr .btn.wa,html.cx-scr .cat .ic,html.cx-scr .of-top img~.of-wm,
-html.cx-scr .fest-s::before,html.cx-scr .fest-s::after,html.cx-scr .fest-s .fs-go::after,html.cx-scr .fs-fx i,html.cx-scr .sparks i,html.cx-scr .blob,
-html.cx-scr .rv-write,html.cx-scr .rv-write::after,html.cx-scr .rv-write i,html.cx-scr .slide.on img{animation-play-state:paused!important}
 /* 2. the running-light border: its own small layer, painted once */
 .gl-t>.gfx{contain:strict;transform:translateZ(0)}
 /* 3. blur glass stays, but a smaller blur (same look, much cheaper to draw) */
@@ -1851,7 +1847,7 @@ html.cx-scr .rv-write,html.cx-scr .rv-write::after,html.cx-scr .rv-write i,html.
 /* 4. scroll re-animation: only the cheap properties move */
 [data-r]{contain:layout style}
 /* emergency fallback only (screen slower than 30 fps) */
-html[data-perf=lite] .gl-t>.gfx,html[data-perf=lite] .sparks,html[data-perf=lite] .blob,html[data-perf=lite] .fs-fx{display:none!important}
+html[data-perf=lite] .sparks,html[data-perf=lite] .blob,html[data-perf=lite] .fs-fx{display:none!important}
 html[data-perf=lite] *,html[data-perf=lite] *::before,html[data-perf=lite] *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
 /* v3.7 sound rule: no volume / mute control on a video unless the admin switched Sound ON for it */
@@ -2028,3 +2024,135 @@ html.bye-on body{overflow:hidden}
 }
 @keyframes icWiggle{0%,100%{transform:scale(1.14) rotate(-8deg)}30%{transform:scale(1.2) rotate(8deg)}60%{transform:scale(1.14) rotate(-6deg)}}
 @media(prefers-reduced-motion:reduce){.mouse-glow{display:none}.btn .rip{display:none}}
+
+
+/* ===== v2.4 ===== */
+/* glow light OFF per section (admin: Display & Sizes > Animations & effects) */
+html[data-gls-hero=off] #home .gl-t>.gfx,html[data-gls-hero=off] #home .gl-t>.gbl{display:none!important}
+html[data-gls-hero=off] #home .btn,html[data-gls-hero=off] #home .btn::before,html[data-gls-hero=off] #home .btn::after,html[data-gls-hero=off] #home .rv-write,html[data-gls-hero=off] #home .rv-write::after,html[data-gls-hero=off] #home .rv-write i,html[data-gls-hero=off] #home .fs-go::after,html[data-gls-hero=off] #home .chip i{animation:none!important}
+html[data-gls-hero=off] #home .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-hero=off] #home .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-fest=off] #fest .gl-t>.gfx,html[data-gls-fest=off] #fest .gl-t>.gbl{display:none!important}
+html[data-gls-fest=off] #fest .btn,html[data-gls-fest=off] #fest .btn::before,html[data-gls-fest=off] #fest .btn::after,html[data-gls-fest=off] #fest .rv-write,html[data-gls-fest=off] #fest .rv-write::after,html[data-gls-fest=off] #fest .rv-write i,html[data-gls-fest=off] #fest .fs-go::after,html[data-gls-fest=off] #fest .chip i{animation:none!important}
+html[data-gls-fest=off] #fest .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-fest=off] #fest .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-categories=off] #categories .gl-t>.gfx,html[data-gls-categories=off] #categories .gl-t>.gbl{display:none!important}
+html[data-gls-categories=off] #categories .btn,html[data-gls-categories=off] #categories .btn::before,html[data-gls-categories=off] #categories .btn::after,html[data-gls-categories=off] #categories .rv-write,html[data-gls-categories=off] #categories .rv-write::after,html[data-gls-categories=off] #categories .rv-write i,html[data-gls-categories=off] #categories .fs-go::after,html[data-gls-categories=off] #categories .chip i{animation:none!important}
+html[data-gls-categories=off] #categories .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-categories=off] #categories .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-products=off] #products .gl-t>.gfx,html[data-gls-products=off] #products .gl-t>.gbl{display:none!important}
+html[data-gls-products=off] #products .btn,html[data-gls-products=off] #products .btn::before,html[data-gls-products=off] #products .btn::after,html[data-gls-products=off] #products .rv-write,html[data-gls-products=off] #products .rv-write::after,html[data-gls-products=off] #products .rv-write i,html[data-gls-products=off] #products .fs-go::after,html[data-gls-products=off] #products .chip i{animation:none!important}
+html[data-gls-products=off] #products .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-products=off] #products .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-rw=off] #rw .gl-t>.gfx,html[data-gls-rw=off] #rw .gl-t>.gbl{display:none!important}
+html[data-gls-rw=off] #rw .btn,html[data-gls-rw=off] #rw .btn::before,html[data-gls-rw=off] #rw .btn::after,html[data-gls-rw=off] #rw .rv-write,html[data-gls-rw=off] #rw .rv-write::after,html[data-gls-rw=off] #rw .rv-write i,html[data-gls-rw=off] #rw .fs-go::after,html[data-gls-rw=off] #rw .chip i{animation:none!important}
+html[data-gls-rw=off] #rw .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-rw=off] #rw .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-offers=off] #offers .gl-t>.gfx,html[data-gls-offers=off] #offers .gl-t>.gbl{display:none!important}
+html[data-gls-offers=off] #offers .btn,html[data-gls-offers=off] #offers .btn::before,html[data-gls-offers=off] #offers .btn::after,html[data-gls-offers=off] #offers .rv-write,html[data-gls-offers=off] #offers .rv-write::after,html[data-gls-offers=off] #offers .rv-write i,html[data-gls-offers=off] #offers .fs-go::after,html[data-gls-offers=off] #offers .chip i{animation:none!important}
+html[data-gls-offers=off] #offers .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-offers=off] #offers .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-why=off] #why .gl-t>.gfx,html[data-gls-why=off] #why .gl-t>.gbl{display:none!important}
+html[data-gls-why=off] #why .btn,html[data-gls-why=off] #why .btn::before,html[data-gls-why=off] #why .btn::after,html[data-gls-why=off] #why .rv-write,html[data-gls-why=off] #why .rv-write::after,html[data-gls-why=off] #why .rv-write i,html[data-gls-why=off] #why .fs-go::after,html[data-gls-why=off] #why .chip i{animation:none!important}
+html[data-gls-why=off] #why .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-why=off] #why .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-stats=off] .stats .gl-t>.gfx,html[data-gls-stats=off] .stats .gl-t>.gbl{display:none!important}
+html[data-gls-stats=off] .stats .btn,html[data-gls-stats=off] .stats .btn::before,html[data-gls-stats=off] .stats .btn::after,html[data-gls-stats=off] .stats .rv-write,html[data-gls-stats=off] .stats .rv-write::after,html[data-gls-stats=off] .stats .rv-write i,html[data-gls-stats=off] .stats .fs-go::after,html[data-gls-stats=off] .stats .chip i{animation:none!important}
+html[data-gls-stats=off] .stats .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-stats=off] .stats .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-gallery=off] #gallery .gl-t>.gfx,html[data-gls-gallery=off] #gallery .gl-t>.gbl{display:none!important}
+html[data-gls-gallery=off] #gallery .btn,html[data-gls-gallery=off] #gallery .btn::before,html[data-gls-gallery=off] #gallery .btn::after,html[data-gls-gallery=off] #gallery .rv-write,html[data-gls-gallery=off] #gallery .rv-write::after,html[data-gls-gallery=off] #gallery .rv-write i,html[data-gls-gallery=off] #gallery .fs-go::after,html[data-gls-gallery=off] #gallery .chip i{animation:none!important}
+html[data-gls-gallery=off] #gallery .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-gallery=off] #gallery .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-about=off] #about .gl-t>.gfx,html[data-gls-about=off] #about .gl-t>.gbl{display:none!important}
+html[data-gls-about=off] #about .btn,html[data-gls-about=off] #about .btn::before,html[data-gls-about=off] #about .btn::after,html[data-gls-about=off] #about .rv-write,html[data-gls-about=off] #about .rv-write::after,html[data-gls-about=off] #about .rv-write i,html[data-gls-about=off] #about .fs-go::after,html[data-gls-about=off] #about .chip i{animation:none!important}
+html[data-gls-about=off] #about .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-about=off] #about .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-reviews=off] #testimonials .gl-t>.gfx,html[data-gls-reviews=off] #testimonials .gl-t>.gbl{display:none!important}
+html[data-gls-reviews=off] #testimonials .btn,html[data-gls-reviews=off] #testimonials .btn::before,html[data-gls-reviews=off] #testimonials .btn::after,html[data-gls-reviews=off] #testimonials .rv-write,html[data-gls-reviews=off] #testimonials .rv-write::after,html[data-gls-reviews=off] #testimonials .rv-write i,html[data-gls-reviews=off] #testimonials .fs-go::after,html[data-gls-reviews=off] #testimonials .chip i{animation:none!important}
+html[data-gls-reviews=off] #testimonials .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-reviews=off] #testimonials .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-contact=off] #contact .gl-t>.gfx,html[data-gls-contact=off] #contact .gl-t>.gbl{display:none!important}
+html[data-gls-contact=off] #contact .btn,html[data-gls-contact=off] #contact .btn::before,html[data-gls-contact=off] #contact .btn::after,html[data-gls-contact=off] #contact .rv-write,html[data-gls-contact=off] #contact .rv-write::after,html[data-gls-contact=off] #contact .rv-write i,html[data-gls-contact=off] #contact .fs-go::after,html[data-gls-contact=off] #contact .chip i{animation:none!important}
+html[data-gls-contact=off] #contact .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-contact=off] #contact .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-fab=off] .fab .gl-t>.gfx,html[data-gls-fab=off] .fab .gl-t>.gbl{display:none!important}
+html[data-gls-fab=off] .fab .btn,html[data-gls-fab=off] .fab .btn::before,html[data-gls-fab=off] .fab .btn::after,html[data-gls-fab=off] .fab .rv-write,html[data-gls-fab=off] .fab .rv-write::after,html[data-gls-fab=off] .fab .rv-write i,html[data-gls-fab=off] .fab .fs-go::after,html[data-gls-fab=off] .fab .chip i{animation:none!important}
+html[data-gls-fab=off] .fab .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-fab=off] .fab .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-header=off] header.top .gl-t>.gfx,html[data-gls-header=off] header.top .gl-t>.gbl{display:none!important}
+html[data-gls-header=off] header.top .btn,html[data-gls-header=off] header.top .btn::before,html[data-gls-header=off] header.top .btn::after,html[data-gls-header=off] header.top .rv-write,html[data-gls-header=off] header.top .rv-write::after,html[data-gls-header=off] header.top .rv-write i,html[data-gls-header=off] header.top .fs-go::after,html[data-gls-header=off] header.top .chip i{animation:none!important}
+html[data-gls-header=off] header.top .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-header=off] header.top .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-footer=off] #foot .gl-t>.gfx,html[data-gls-footer=off] #foot .gl-t>.gbl{display:none!important}
+html[data-gls-footer=off] #foot .btn,html[data-gls-footer=off] #foot .btn::before,html[data-gls-footer=off] #foot .btn::after,html[data-gls-footer=off] #foot .rv-write,html[data-gls-footer=off] #foot .rv-write::after,html[data-gls-footer=off] #foot .rv-write i,html[data-gls-footer=off] #foot .fs-go::after,html[data-gls-footer=off] #foot .chip i{animation:none!important}
+html[data-gls-footer=off] #foot .btn.gold{box-shadow:0 10px 22px rgba(200,144,46,.38)!important}html[data-gls-footer=off] #foot .btn.wa{box-shadow:0 10px 22px rgba(34,164,93,.35)!important}
+html[data-gls-hero=off] #home .sparks,html[data-gls-hero=off] #home .blob{display:none!important}
+html[data-gls-fest=off] #fest .fs-fx,html[data-gls-fest=off] #fest .fs-pic::after,html[data-gls-fest=off] #fest .fest-s::before,html[data-gls-fest=off] #fest .fest-s::after{display:none!important;animation:none!important}
+html[data-gls-fab=off] .fab .wa::after{display:none!important;animation:none!important}
+/* EST badge on the About photo: position / size / on-off from the admin */
+.about-img .est{left:calc(var(--est-x,3)*1%)!important;top:calc(var(--est-y,97)*1%)!important;bottom:auto!important;right:auto!important;transform:translate(calc(var(--est-x,3)*-1%),calc(var(--est-y,97)*-1%)) scale(var(--est-s,1));transform-origin:calc(var(--est-x,3)*1%) calc(var(--est-y,97)*1%)}
+html[data-est=off] .about-img .est{display:none}
+/* product popup: nothing is cut off on any screen. Cause: the thumbnail row made the grid wider than the popup, so swiping it slid the whole popup sideways. */
+.modal .box{overflow-x:hidden}
+.pd{grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.pd{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.pd>*{min-width:0;max-width:100%}
+.pd-main{max-width:100%}
+.thumbs{max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.thumbs::-webkit-scrollbar{display:none}
+.pd h1,.pd .desc,.pd .price,.pd .ccat{overflow-wrap:anywhere;word-break:normal;max-width:100%}
+.pd .acts{min-width:0}.pd .acts .btn{min-width:0;max-width:100%;flex:1 1 150px}
+/* smooth: cheap glow / pulse / float animations (transform + opacity only) keep running while the page scrolls - nothing freezes */
+html.cx-scr .chip i,html.cx-scr .ph .em,html.cx-scr .fab .wa,html.cx-scr .fab .wa::after,html.cx-scr .btn.gold,html.cx-scr .btn.gold::before,html.cx-scr .btn.wa,html.cx-scr .cat .ic,html.cx-scr .rv-write,html.cx-scr .rv-write::after,html.cx-scr .rv-write i,html.cx-scr .fest-bar::after,html.cx-scr .fest-bar .em,html.cx-scr .of-top img~.of-wm{animation-play-state:running!important}
+html.cx-scr .cx-off .btn.gold,html.cx-scr .cx-off .btn.wa,html.cx-scr .cx-off .cat .ic,html.cx-scr .cx-off .ph .em{animation-play-state:paused!important}
+
+
+/* ===== v2.5 ===== */
+/* glow light: never paused, never hidden by the busy-phone switch */
+html:root .gl-t>.gfx>i{animation-play-state:running!important}
+.gl-t>.gfx>i{will-change:transform}
+/* big buttons: arrow to the RIGHT of the text (not under it) */
+.btn.big .t{flex-direction:row!important;flex-wrap:nowrap;justify-content:center;align-items:center;gap:10px}
+.btn.big .t .lbl{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;text-align:center}
+.btn.big .t i{margin:0;flex:none}
+/* category names: shrink to fit the card instead of breaking a word in the middle */
+.cat{container-type:inline-size}
+.cat .ta{font-size:clamp(11px,10cqw,17px);overflow-wrap:break-word;word-break:normal;display:block}
+.cat .en{font-size:clamp(10px,8.4cqw,13px);display:block;overflow-wrap:break-word}
+/* sub pages (View all products / offers / gallery / reviews / offer details): calm fade + soft rise, quick fade-out, no side slide, no staggered pop-in */
+.opage{transform:translate3d(0,18px,0) scale(.985);opacity:0;box-shadow:none;will-change:auto;transition:opacity .26s ease,transform .3s cubic-bezier(.4,0,.6,1),visibility 0s linear .3s}
+.opage.open{transform:none;opacity:1;visibility:visible;transition:opacity .34s ease-out,transform .44s cubic-bezier(.16,1,.3,1),visibility 0s}
+.opage .op-in>*,.opage.open .op-in>*{opacity:1;transform:none;transition:none}
+body::before{transition:opacity .3s ease,visibility 0s linear .3s}
+body.op-open::before{transition:opacity .34s ease,visibility 0s}
+@media(prefers-reduced-motion:reduce){.opage,.opage.open{transition-duration:.01ms!important}}
+/* mouse light */
+.mouse-glow{display:none!important}
+.mouse-fx{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9990;opacity:0;transition:opacity .35s ease}
+.mouse-fx.on{opacity:var(--mfo,1)}
+.mouse-fx i{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;will-change:transform;font-style:normal}
+@media(hover:none),(pointer:coarse){.mouse-fx{display:none}}
+
+
+/* ===== v2.4.0 nothing may hide + smooth product popup (no effect was changed) ===== */
+.sec{content-visibility:visible!important}                               /* sections are always painted - no blank blocks while scrolling */
+[data-r].in{will-change:auto}                                           /* revealed blocks give their GPU layer back */
+.btn .t,.btn .ta,.btn .en,.btn>span{opacity:1!important;visibility:visible!important}   /* button text can never vanish */
+.btn.line .t{color:var(--bl,var(--brown))}
+.btn.line:hover .t{color:#fff}
+.modal .bg{transition:opacity .32s ease!important}
+.modal.open .box{will-change:transform,opacity}
+@media(hover:none){.modal .bg{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(30,18,8,.7)}}   /* phones: no live blur behind the popup (that was the stutter) */
+.pd-main img{animation:cxPdFade .32s ease both}
+@keyframes cxPdFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pd-main img{animation:none}}
+
+/* ===== v2.4.3 PRODUCTS: buttons can never go blank + smooth scroll (every animation kept) ===== */
+/* running light on product cards: drawn BEHIND the content (no mask layer on top of the buttons - that mask made the buttons blank on phones) */
+.card[data-pcat].gl-t{padding:var(--gl-w,2.5px);background:#fff}
+.card[data-pcat].gl-t>.gfx{padding:0;-webkit-mask:none;mask:none;z-index:0}
+.card[data-pcat].gl-t>.gbl{z-index:0}
+.card[data-pcat].gl-t>.ph,.card[data-pcat].gl-t>.cbody{position:relative;z-index:1}
+.card[data-pcat].gl-t>.ph{border-radius:calc(var(--r) - var(--gl-w,2.5px)) calc(var(--r) - var(--gl-w,2.5px)) 0 0}
+.card[data-pcat].gl-t>.cbody{background:#fff;border-radius:0 0 calc(var(--r) - var(--gl-w,2.5px)) calc(var(--r) - var(--gl-w,2.5px))}
+/* photos: shown at once, no extra GPU layer each */
+.card[data-pcat] .ph img{opacity:1!important;transition:transform .5s var(--ease)!important;will-change:auto!important}
+/* buttons: own stable layer, always visible */
+.card[data-pcat] .cacts,.card[data-pcat] .cacts .btn,.card[data-pcat] .cacts .btn .t{opacity:1!important;visibility:visible!important}
+.card[data-pcat] .cacts .btn{transform:translateZ(0);will-change:transform}
+.card[data-pcat] .cacts .btn:hover{transform:translateY(-2px)}
+/* button pulse/shine drawn with cheap properties (transform only, no box-shadow / left repaint every frame) */
+html[data-glow=on] .card[data-pcat] .btn.gold{animation:none;box-shadow:0 10px 24px rgba(232,184,90,.55),0 0 14px 2px rgba(253,224,130,.35)}
+html[data-glow=on] .card[data-pcat] .btn.gold::before{left:-80%;animation:cxSheenT 4.2s ease-in-out infinite}
+@keyframes cxSheenT{0%,62%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(440%) skewX(-20deg)}}
+/* product popup + "all products" page: open at once, no blink */
+.pd-main img{animation:none!important;opacity:1!important}
+.modal .bg{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(30,18,8,.62)}
+.opage .card[data-r],.modal [data-r]{opacity:1!important;transform:none!important;transition:none!important}

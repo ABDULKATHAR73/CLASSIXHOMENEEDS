@@ -83,3 +83,13 @@ Health check URL: `/healthz`.
 3. Set the env vars of section 1 (`DATA_DIR` must be a **persistent disk**).
 4. First start on an old data folder: the 7 main categories + starter products are added automatically once (a backup copy is made first). Edit the prices in Admin → Products.
 5. Docker users: `docker build -t classix .` then `docker run -p 3000:3000 -v classix-data:/var/data classix`.
+
+
+## Google: how to make the shop appear first when people search the shop name
+No website can be guaranteed to be first for everyone, but these steps are what Google actually uses:
+1. Put the real address in Render: `PUBLIC_URL=https://your-domain` (or keep the onrender.com address; Render sets RENDER_EXTERNAL_URL automatically).
+2. Open https://search.google.com/search-console, add the website, verify it (paste the code from the "HTML tag" method in Admin > Header & Footer > "Google Search Console verification code"), then "Sitemaps" > add `sitemap.xml`, then "URL inspection" > "Request indexing".
+3. Create / claim the free **Google Business Profile** for the shop (name, address, phone, photos, website link). For a shop name search this gives the big box with map, phone and reviews and is the most important step.
+4. A short own domain (for example classixhomeneeds.in) ranks and looks better than *.onrender.com.
+5. Name used everywhere (website, Business Profile, Facebook / Instagram) must be the same. Other spellings people type (Classic Home Needs, CLA) can be added in Admin > Header & Footer > "Other names people search for".
+Google can take days to weeks to show the new icon and title.

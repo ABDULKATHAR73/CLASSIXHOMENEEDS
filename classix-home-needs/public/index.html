@@ -12,6 +12,7 @@
 {{OGIMG}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="script" href="/assets/site.js">
 <link rel="stylesheet" href="/assets/site.css">
 {{TYPO_FONTS}}
 {{TYPO_STYLE}}
@@ -19,9 +20,8 @@
 <body data-lang="both">
 <div class="splash" id="splash"><div class="splash-in"><div class="splash-ring"></div>{{SPLASH_MARK}}</div><p>{{SHOPNAME}}</p></div>
 <div class="progress" id="progress"></div>
-<div id="site"></div>
+<div id="site">{{PRERENDER}}</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<noscript><p style="padding:40px;text-align:center">Please enable JavaScript to view this website.</p></noscript>
 {{SEED}}
 <script src="/assets/emoji-fix.js"></script>
 <script src="/assets/site.js"></script>

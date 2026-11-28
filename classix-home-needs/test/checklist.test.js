@@ -146,3 +146,50 @@ test('5. error handling – sign out really ends the session', async () => {
   assert.equal((await j('POST', '/admin/api/logout', {})).status, 200);
   const r = await j('GET', '/admin/api/content'); assert.ok([401, 403].includes(r.status));
 });
+
+/* ---------------------------------------------------------------- 6. search engines + AI search (v2.6) */
+const get = async p => { const r = await fetch(BASE + p, { redirect: 'manual' }); return { status: r.status, loc: r.headers.get('location'), type: r.headers.get('content-type') || '', text: await r.text() }; };
+test('6. SEO – home page is readable without JavaScript (h1, categories, address, phone, schema)', async () => {
+  const r = await get('/');
+  assert.equal(r.status, 200);
+  assert.match(r.text, /<div id="site"><div id="seo-static">/); assert.match(r.text, /<h1>[^<]*/); assert.match(r.text, /href="\/category\//); assert.match(r.text, /tel:\+91/);
+  assert.match(r.text, /application\/ld\+json/); assert.match(r.text, /"HomeGoodsStore"/); assert.match(r.text, /<title>[^<]+<\/title>/);
+  const ld = JSON.parse(r.text.match(/application\/ld\+json">(.*?)<\/script>/s)[1]); assert.ok(ld['@graph'].length >= 3);
+});
+test('6. SEO – product, category and products pages exist, are unique and have schema', async () => {
+  const list = await get('/products'); assert.equal(list.status, 200);
+  const href = list.text.match(/href="(\/product\/[^"]+)"/)[1];
+  const prod = await get(href); assert.equal(prod.status, 200); assert.match(prod.text, /"@type":"Product"/); assert.match(prod.text, /<h1>/); assert.match(prod.text, /<title>[^<]+<\/title>/);
+  const chref = list.text.match(/href="(\/category\/[^"]+)"/)[1];
+  const cat = await get(chref); assert.equal(cat.status, 200); assert.match(cat.text, /CollectionPage/);
+  assert.notEqual(prod.text.match(/<title>[^<]+/)[0], cat.text.match(/<title>[^<]+/)[0]);
+});
+test('6. SEO – wrong/short URLs redirect to the one proper address, unknown ones are 404', async () => {
+  const list = await get('/products'); const href = list.text.match(/href="(\/product\/[^/"]+)\/[^"]+"/)[1];
+  const short = await get(href); assert.equal(short.status, 301); assert.match(short.loc, /^\/product\//);
+  assert.equal((await get('/index.html')).status, 301);
+  assert.equal((await get('/product/does-not-exist/x')).status, 404);
+  assert.equal((await get('/category/does-not-exist')).status, 404);
+});
+test('6. SEO – robots.txt, sitemap.xml, llms.txt, llms-full.txt are valid and never expose the admin address', async () => {
+  const rb = await get('/robots.txt'); assert.match(rb.text, /Sitemap: .*\/sitemap\.xml/); assert.match(rb.text, /GPTBot/); assert.match(rb.text, /ClaudeBot/); assert.match(rb.text, /Bingbot/); assert.ok(!/\/admin/i.test(rb.text));
+  const sm = await get('/sitemap.xml'); assert.match(sm.type, /xml/); assert.match(sm.text, /<urlset/); assert.ok((sm.text.match(/<loc>/g) || []).length >= 10); assert.ok(!/\/admin/i.test(sm.text));
+  const l1 = await get('/llms.txt'), l2 = await get('/llms-full.txt'); assert.match(l1.text, /^# /); assert.match(l1.text, /Natham/); assert.ok(l2.text.length > l1.text.length);
+});
+test('6. SEO – the admin panel stays out of search results', async () => {
+  const r = await fetch(BASE + '/admin/'); assert.match(r.headers.get('x-robots-tag') || '', /noindex/);
+});
+test('6. SEO – the official address is used everywhere and every address word is findable', async () => {
+  const home = await get('/'), loc = await get('/location');
+  assert.equal(loc.status, 200);
+  for (const w of ['Old Canara Bank Building', 'RC School Complex', 'Kottampatti Road', 'Natham']) { assert.ok(home.text.includes(w), 'home misses ' + w); assert.ok(loc.text.includes(w), 'location misses ' + w); }
+  for (const w of ['ஓல்டு கனரா பேங்க் பில்டிங்', 'ஆர்சி ஸ்கூல் காம்ப்ளக்ஸ்', 'கொட்டாம்பட்டி', 'நத்தம்']) assert.ok(loc.text.includes(w), 'location misses ' + w);
+  assert.ok(!/Kottampatti Main Road,/.test(home.text), 'old address line is still on the home page');
+  const ld = JSON.parse(loc.text.match(/application\/ld\+json">(.*?)<\/script>/s)[1]); const st = ld['@graph'].find(n => String(n['@type']).includes('Store'));
+  assert.ok(!('inLanguage' in st), 'inLanguage is not a valid Store property'); assert.ok(!st.alternateName.includes('CLA') && !st.alternateName.includes('Classic'), 'one-word aliases removed');
+  assert.match(st.address.streetAddress, /Old Canara Bank Building, RC School Complex, Kottampatti Road/);
+  const sm = await get('/sitemap.xml'); assert.match(sm.text, /\/location</);
+});
+test('6. SEO – a fake Host header cannot change the sitemap / canonical address', async () => {
+  const r = await raw('GET', '/robots.txt', { Host: 'evil.example.com/x y' }); assert.ok(!/evil\.example\.com\/x/.test(r.body));
+});
