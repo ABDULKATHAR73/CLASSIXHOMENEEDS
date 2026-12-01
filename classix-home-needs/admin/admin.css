@@ -353,3 +353,24 @@ tr.pkhl>td{background:#fff3c4}
 /* ===== v2.3 mobile menu: every option reachable (bottom was hidden under the browser bar) ===== */
 aside{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 @media(max-width:860px){aside{top:0;bottom:0;height:auto!important;max-height:100dvh}}
+
+/* ===== v2.5.5 – long-press photo order ===== */
+.pimgs .pi,.imgs .it,#gGrid .pv{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .18s ease,box-shadow .18s ease,opacity .18s}
+.pimgs .pi.cx-held,.imgs .it.cx-held,#gGrid .item.cx-held .pv{transform:scale(1.06);box-shadow:0 0 0 3px #f5b301,0 10px 24px rgba(59,36,20,.3)}
+.cx-dragsrc{opacity:.35}
+html.cx-dragging,html.cx-dragging *{cursor:grabbing!important;-webkit-user-select:none!important;user-select:none!important}
+.cx-ghost{position:fixed!important;left:0;top:0;z-index:99999;pointer-events:none;margin:0!important;border-radius:14px;box-shadow:0 18px 40px rgba(59,36,20,.45),0 0 0 3px #f5b301;opacity:.95;will-change:transform}
+.cx-ghost button{display:none}
+.cx-omenu{position:fixed;z-index:100000;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:210px;padding:12px 40px 12px 12px;background:#fff;border:1.5px solid #e8d8b8;border-radius:16px;box-shadow:0 16px 36px rgba(59,36,20,.3);animation:cxOm .18s ease}
+.cx-omenu [data-om=main]{min-height:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#f6c453,#c8902e);color:#3b2414;font-weight:800;font-size:15px;padding:8px 14px;cursor:pointer}
+.cx-om-note{font-weight:700;color:#7a4300;font-size:14px;padding:6px 2px}
+.cx-om-tip{font-size:12px;color:#7a6551;text-align:center}
+.cx-om-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:#f3e7cf;color:#3b2414;font-size:13px;cursor:pointer}
+@keyframes cxOm{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+/* "Main" tag on the first photo of offer photo lists too */
+.imgs .ithumbs .it:first-child::before{content:"Main";position:absolute;left:4px;bottom:4px;z-index:3;font-size:10px;font-weight:700;background:#b08a2e;color:#fff;border-radius:99px;padding:1px 8px}
+.imgs .ithumbs .it[data-vurl]:first-child::before{bottom:auto;top:4px}
+.imgs .ithumbs .it:first-child{border:2px solid #b08a2e}
+.pimgs .pi,.imgs .it{flex:none!important}
+.alogo{display:block;width:auto;height:auto;max-width:180px;max-height:96px;object-fit:contain;margin:0 auto 10px}
+aside .alogo.side{margin:0 0 8px 10px;max-height:64px;background:#fff;border-radius:10px;padding:4px 8px}

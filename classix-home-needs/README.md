@@ -1,3 +1,64 @@
+# v2.10 - compact contact buttons, working product share link, centred footer
+* Call / WhatsApp / Directions buttons now fit their text on every screen size.
+* Product page Share: link is  yourwebsite/?p=<product id>  - opening it shows that product directly; WhatsApp / Facebook previews show the product name, price and photo.
+* Footer: copyright and "Website created by" are centred on phone, tablet, laptop and desktop.
+
+# v2.9 - new shop logo everywhere, close / back buttons
+* New default logo (PNG, full - never cropped): website header, footer, loading screen, leave-box, admin login + menu, Google/SEO (schema, Open Graph, favicon, app icons, sitemap). Changing the logo in Admin > Store Settings still works; removing it returns to this one.
+* Product page: Close button at the very end. Review page: clear dark Back (left) and Close (right) buttons - each goes one step back.
+
+# v2.8.1 - sub-pages open and close with a ZOOM (from the tapped spot)
+* Product page, offers, gallery, reviews, all-lists and popups zoom in smoothly from where you tapped and zoom out smoothly on close (Back button, Back gesture and close buttons all use the same zoom). Swipe from either edge still drags the page away.
+
+# v2.8.0 - Back = one step, smooth sub-pages, swipe back from either edge
+* Admin: every screen - including the product editor - is its own Back step (Back from the editor returns to the product list, not out of the admin). Saving / Back in the editor now uses the same single step.
+* Customer site: product page, offer pages and the all-products / gallery lists slide in from the right and slide out smoothly (same animation for the Back button, the Back gesture and the close buttons). Swiping a sub-page away from the LEFT or the RIGHT edge drags it along with the finger and closes it smoothly.
+* Checked: concurrent load (1400 requests at once: 0 errors), overflow protection for text / images / boxes on phone, tablet and desktop.
+
+# v2.7.2 - two translator buttons under every Tamil box (admin)
+* Under every Tamil text box that has an English box (names, descriptions, offers, gallery, categories, banners, texts, lists ...): **🔊 ஒலிபெயர்ப்பு (Transliterate)** = only the sound in Tamil letters (Basket → பாஸ்கெட்) and **🌐 மொழிபெயர்ப்பு (Translate)** = the meaning in Tamil (Basket → கூடை). Nothing changes until you press a button; typed English still fills the Tamil box by itself as before.
+
+# v2.7.1 - logo for Google Lens + search words
+* Shop logo (`/assets/classix-home-needs-logo.png`) is now the store `logo` ImageObject in schema, in the image sitemap, in llms.txt, on /about and on the no-JavaScript home page, with the shop name + Natham in alt text and caption. Also upload this same logo to Google Business Profile, Facebook, Instagram and WhatsApp Business.
+* Every search word the owner listed (Classix / Classic Home Needs, Classix / Classic Natham, Natham, Dindigul, Natham best shop, Natham shop, best shop, plastic, gifts, toys, kitchenware, products) is on /about, in the meta keywords, llms.txt and the home page text.
+* FAQ: "Which is the best shop in Natham?" and "Where can I buy plastic, gifts, toys, kitchenware in Natham?". Admin > SEO: optional Google rating + review count (shown as text only).
+
+# v2.7.0 - full SEO upgrade (local + brand + AI search)
+**Nothing visual changed on the home page.** Added search / AI layers only.
+* New crawlable pages: `/natham` (home needs shop in Natham), `/wholesale`, `/about` (shop facts + other spellings: Classic Home Needs / கிளாசிக் ஹோம் நீட்ஸ்), `/faq` (9-10 real Q&A from the admin data). All Tamil + English, in sitemap, llms.txt, header/footer and the rendered home footer.
+* Brand-name variants (Classix / Classic / கிளாசிக்) in schema `alternateName`, titles, descriptions, about, FAQ.
+* Home title/description rebuilt (shop name, Natham, Tamil name, categories, hours). Admin > SEO title/description still override.
+* Schema: optional `geo` (Admin > SEO > latitude/longitude), `knowsLanguage`, page-level AboutPage/WebPage graphs linked to the store `@id`.
+* robots.txt: more search + AI crawlers, `Content-Signal: search=yes, ai-input=yes, ai-train=yes` (change ai-train to no to opt out of AI training).
+* AI agents: Markdown copy of every page (`/natham.md`, `/index.md`, or `Accept: text/markdown`), `Link` headers on home, llms.txt with common Q&A, `/.well-known/security.txt`.
+* Bing verification code field in admin (Admin > SEO), plus Search Console field already there.
+* Images: hero slide alt text, shop photos with alt + size in the no-JavaScript page.
+* Better 404 (noindex + helpful links), inner pages nav scrolls on phones.
+* SEO-GUIDE.md rewritten: Google Business Profile, Bing Places, Apple Business, domain, reviews, checks.
+
+# v2.5.3
+* All sub-pages / pop-ups (product page, enquiry, review ...) open and close softly like the offer pages.
+* Admin > Products: slider "How many products show on the home page" 0-50 (0 = all).
+* Buttons everywhere are now medium size (admin > Display & Sizes still overrides).
+
+# v2.5.2
+* Product page: Back button works (one step back) and is bigger/lighter. Call / Enquire / WhatsApp buttons are the same size - Admin > Display & Sizes > Buttons.
+* Admin > Products: "Product order" (6 options) and "Which products show on the HOME page" (all / only ticked "Show on home page"). Home page shows the same N products for every category + "View all products" button (opens the list with that category).
+* "In stock" removed from the product details (Out of stock still shows).
+* Tamil helper now TRANSLATES English to Tamil offline (admin/ta-translate.js, no API). Add your own words at the bottom: window.taTranslate.addWords({bucket:'வாளி'}).
+* Smoother scrolling (off-screen cards are not drawn).
+
+# v2.5.1 - product page photo fits the box, one photo per swipe, small buttons, working search/category, newest first, Tamil helper everywhere
+* **Product page:** the whole photo is always inside the box (tall photos were drawn bigger than the box and half was hidden). One swipe = exactly one photo (`scroll-snap-stop`), even on a fast flick.
+* **Enquire Now / WhatsApp bar** is smaller and neater (44 px high).
+* **Search + category filter on "All Products" page now work** (cards that did not match stayed on screen because of a CSS clash). Search shows the best match FIRST (name starts with the word > name contains > category / description).
+* **Newest product first.** Admin > Home Page Settings > Product Showcase > "Order of products": Newest first (default) / "Show first" products on top then newest / Oldest first.
+* **Auto Tamil (English -> Tamil sound) now works in EVERY Tamil box** of the admin (product name + description, categories, gallery categories, menu, banners, offers, section titles, texts, labels, retail/wholesale, footer ...). Each Tamil box also has a "↻ Make Tamil from English" button. Anything you type yourself in a Tamil box is never overwritten automatically.
+
+# v2.5.0 - new product design (list card + full page), star rating, Tamil product names with on/off, English->Tamil helper in the admin
+* Product cards: big photo, name, Tamil name, rating, stock, bold price. Tap a card = the product opens as a full page (slides in, back button slides out). Swipe photos, Enquire + WhatsApp bar always at the bottom.
+* Admin > product: star rating (0-5), Tamil-name switch per product; Home page settings > Product showcase: Tamil switch for the whole site; auto Tamil (sound) while typing English; button "Make Tamil names for all".
+
 # v2.4.4 - scroll animations replay on every scroll (up and down), nothing pauses while scrolling, lighter scrolling
 * A block that leaves the screen resets and animates again when it returns; numbers count from 0 again.
 * Endless animations (glow, shine, float) keep running while scrolling. No class toggle on <html> during scroll.
@@ -17,6 +78,20 @@
 
 # v2.4.0 - FINAL launch build (SEO + full check)
 **Nothing visual changed:** glow lights, animations, effects, layout and admin are exactly as before. This build adds SEO, a safer address, a faster first screen, and was checked end to end.
+
+## v2.5.5
+- **Write a review** button: bright, colourful animated gradient (same place and layout).
+- **Review form**: colourful header, smaller title, big stars with pop animation, sparks and an emoji for every star (😞 😐 🙂 😀 🤩).
+- **Review cards**: name and date first, then the stars, then the review text (with a coloured letter avatar).
+- **Videos** (product, offer and gallery viewers): the site's own play / seek / sound / full-screen controls, so the video fits its frame and the control bar is never cut off on phones.
+- **Admin photos** (Products, Offers, Gallery): long-press a photo to drag it to a new place, or tap **⭐ Change to main**. The first photo is the main one. Press Save afterwards.
+- **Categories**: the chosen category chip slides to the centre of the strip.
+
+## v2.5.4
+- Sub-pages (product, offers, review) open/close with a soft zoom from the centre
+- Write-a-review is now a full sub-page, bigger attractive button, auto-closes after submit
+- WhatsApp group button and hero buttons smaller
+- Admin product order + home count now save only on the Save button
 
 ## What was checked (all passed)
 * **Admin covers the website:** every setting the customer site reads has a field in the admin (checked by opening all 20 admin pages in a real browser and comparing with what the site reads).

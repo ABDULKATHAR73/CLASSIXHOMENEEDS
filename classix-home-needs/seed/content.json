@@ -117,7 +117,7 @@
     "waButton": true,
     "waLabel": "WhatsApp Us",
     "waMessage": "Hi Classix Home Needs, Natham. I would like to know more about your products.",
-    "logo": "/uploads/classix-logo.png",
+    "logo": "/uploads/classix-logo-v3.png",
     "uiLogoText": false,
     "uiFabLabel": false,
     "uiZoom": 100,
@@ -160,7 +160,10 @@
     "reviewsHomeCount": 1,
     "offerItemPrices": false,
     "imgFit": "contain",
-    "mig": 7
+    "mig": 7,
+    "googleRating": "4.9",
+    "googleReviews": "190",
+    "seoKeywords": "Classix Home Needs, Classic Home Needs, Classix, Classic, Classix Natham, Classic Natham, Natham best shop, Natham shop, best shop in Natham, கிளாசிக் ஹோம் நீட்ஸ்"
   },
   "categories": [
     {

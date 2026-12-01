@@ -121,3 +121,112 @@
   document.addEventListener('click', function (e) { var dz = e.target.closest && e.target.closest('.dz'); if (!dz) return; e.preventDefault(); e.stopPropagation(); openChooser(dz); }, true);
   document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('dz')) { e.preventDefault(); openChooser(e.target); } });
 })();
+
+/* ===== v2.5.5 – photo order: LONG-PRESS a photo, then DRAG it to a new place, or tap "⭐ Change to main".
+   Works in Products (photos), Offers (more photos) and Gallery (drag the picture). The first photo is the main one. ===== */
+(function () {
+  'use strict';
+  var LISTS = [
+    { list: '.pimgs', item: '.pi', handle: null, mainLabel: '⭐ Change to main' },
+    { list: '.imgs .ithumbs', item: '.it', handle: null, mainLabel: '⭐ Change to main' },
+    { list: '#gGrid', item: '.item', handle: '.pv', mainLabel: '⤒ Move to first' }
+  ];
+  var HOLD = 450, SLOP = 9;
+  var st = null, menu = null, eatClick = 0;
+  var kids = function (list, sel) { return Array.prototype.filter.call(list.children, function (c) { return c.matches(sel); }); };
+  function cfgOf(t) {
+    for (var i = 0; i < LISTS.length; i++) {
+      var c = LISTS[i], it = t.closest(c.item), list = it && it.parentElement;
+      if (!it || !list || !list.matches(c.list)) continue;
+      if (c.handle && !t.closest(c.handle)) return null;
+      return { c: c, it: it, list: list };
+    }
+    return null;
+  }
+  function fire(list, from, to) { if (from === to) return; list.dispatchEvent(new CustomEvent('cx-reorder', { bubbles: true, detail: { from: from, to: to } })); }
+  function closeMenu() { if (menu) { menu.remove(); menu = null; } document.querySelectorAll('.cx-held').forEach(function (n) { n.classList.remove('cx-held'); }); }
+  function openMenu(f) {
+    closeMenu();
+    var idx = kids(f.list, f.c.item).indexOf(f.it), r = (f.c.handle ? f.it.querySelector(f.c.handle) : f.it).getBoundingClientRect();
+    f.it.classList.add('cx-held');
+    menu = document.createElement('div'); menu.className = 'cx-omenu'; menu.setAttribute('role', 'menu');
+    menu.innerHTML = (idx > 0 ? '<button type="button" data-om="main" role="menuitem">' + f.c.mainLabel + '</button>' : '<span class="cx-om-note">⭐ This is already the main photo</span>') +
+      '<span class="cx-om-tip">↔ Keep holding and drag to move</span><button type="button" data-om="x" class="cx-om-x" aria-label="Close">✕</button>';
+    document.body.appendChild(menu);
+    var mw = menu.offsetWidth, mh = menu.offsetHeight, x = Math.min(Math.max(8, r.left + r.width / 2 - mw / 2), innerWidth - mw - 8), y = r.bottom + 8;
+    if (y + mh > innerHeight - 8) y = Math.max(8, r.top - mh - 8);
+    menu.style.left = x + 'px'; menu.style.top = y + 'px';
+    menu.onclick = function (e) {
+      var b = e.target.closest('[data-om]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+      if (b.dataset.om === 'main') { var i = kids(f.list, f.c.item).indexOf(f.it); if (f.c.item !== '.item' && f.c.item !== '.pi') f.list.insertBefore(f.it, f.list.firstElementChild); fire(f.list, i, 0); say(f.c.item === '.item' ? 'Moved to first – press Save' : 'Main photo changed – press Save'); }
+      closeMenu();
+    };
+  }
+  function say(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.className = 'toast show'; clearTimeout(say.t); say.t = setTimeout(function () { t.className = 'toast'; }, 2200); }
+  function scroller(n) { for (var p = n.parentElement; p && p !== document.body; p = p.parentElement) { var s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowY) && p.scrollHeight > p.clientHeight + 4) return p; } return document.scrollingElement || document.documentElement; }
+  function startDrag() {
+    closeMenu();
+    var it = st.f.it, src = st.f.c.handle ? it.querySelector(st.f.c.handle) : it, r = src.getBoundingClientRect();
+    var g = src.cloneNode(true); g.classList.add('cx-ghost'); g.removeAttribute('id');
+    g.querySelectorAll('video').forEach(function (v) { v.muted = true; });
+    g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
+    st.dx = st.x - r.left; st.dy = st.y - r.top; st.ghost = g; st.dragging = true;
+    document.body.appendChild(g); it.classList.add('cx-dragsrc'); document.documentElement.classList.add('cx-dragging');
+    moveGhost(st.x, st.y);
+  }
+  function moveGhost(x, y) { st.ghost.style.transform = 'translate3d(' + (x - st.dx) + 'px,' + (y - st.dy) + 'px,0) scale(1.06)'; }
+  function overItem(x, y) {
+    var el = document.elementFromPoint(x, y); if (!el) return null;
+    var it = el.closest(st.f.c.item); return it && it.parentElement === st.f.list && it !== st.f.it ? it : null;
+  }
+  function dragMove(x, y) {
+    moveGhost(x, y);
+    var tgt = overItem(x, y);
+    if (!tgt) st.lastT = null; else if (tgt === st.lastT) tgt = null; else st.lastT = tgt;   /* swap once per item, no flip-flop while the finger is still on it */
+    if (tgt) { var all = kids(st.f.list, st.f.c.item), a = all.indexOf(st.f.it), b = all.indexOf(tgt); st.f.list.insertBefore(st.f.it, b > a ? tgt.nextSibling : tgt); }
+    var sc = st.sc, edge = 70, v = y < edge ? -(edge - y) / 4 : y > innerHeight - edge ? (y - innerHeight + edge) / 4 : 0;
+    cancelAnimationFrame(st.raf); if (v) { var step = function () { sc.scrollTop += v; var t2 = overItem(st.lx, st.ly); void t2; st.raf = requestAnimationFrame(step); }; st.raf = requestAnimationFrame(step); }
+  }
+  function end(drop) {
+    if (!st) return;
+    clearTimeout(st.timer); cancelAnimationFrame(st.raf);
+    if (st.dragging) {
+      st.ghost.remove(); st.f.it.classList.remove('cx-dragsrc'); document.documentElement.classList.remove('cx-dragging');
+      var to = kids(st.f.list, st.f.c.item).indexOf(st.f.it);
+      if (drop && to !== st.from) { fire(st.f.list, st.from, to); say(to === 0 && st.f.c.item !== '.item' ? 'Main photo changed – press Save' : 'Order changed – press Save'); }
+      else if (!drop) { var all = kids(st.f.list, st.f.c.item); st.f.list.insertBefore(st.f.it, all[st.from + (st.from > to ? 1 : 0)] || null); }
+      eatClick = Date.now();
+    }
+    st = null;
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button > 0 || !e.target.closest) return;
+    if (menu && !e.target.closest('.cx-omenu')) closeMenu();
+    if (e.target.closest('button,input,select,textarea,label,a,.sndbar')) return;
+    var f = cfgOf(e.target); if (!f) return;
+    st = { f: f, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, from: kids(f.list, f.c.item).indexOf(f.it), armed: false, dragging: false, id: e.pointerId, sc: scroller(f.list) };
+    st.timer = setTimeout(function () { if (!st) return; st.armed = true; eatClick = Date.now() + 100000; if (navigator.vibrate) try { navigator.vibrate(25); } catch (x) { /* ignore */ } openMenu(f); }, HOLD);
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!st || e.pointerId !== st.id) return;
+    st.lx = e.clientX; st.ly = e.clientY;
+    var d = Math.abs(e.clientX - st.x) + Math.abs(e.clientY - st.y);
+    if (!st.armed) { if (d > SLOP) { clearTimeout(st.timer); st = null; } return; }      /* moved before the hold = normal scrolling */
+    if (!st.dragging && d > SLOP) startDrag();
+    if (st.dragging) { e.preventDefault(); dragMove(e.clientX, e.clientY); }
+  }, { capture: true, passive: false });
+  document.addEventListener('touchmove', function (e) {                /* some phones stop sending pointer moves once a touch is held: follow the finger here too */
+    if (!st || !st.armed) return; e.preventDefault();
+    var t = e.touches[0]; if (!t) return; st.lx = t.clientX; st.ly = t.clientY;
+    if (!st.dragging && Math.abs(t.clientX - st.x) + Math.abs(t.clientY - st.y) > SLOP) startDrag();
+    if (st.dragging) dragMove(t.clientX, t.clientY);
+  }, { capture: true, passive: false });
+  document.addEventListener('touchend', function () { if (st && st.dragging) end(true); }, true);
+  document.addEventListener('pointerup', function (e) { if (!st) return; var wasArmed = st.armed; end(true); if (wasArmed) eatClick = Date.now(); }, true);
+  document.addEventListener('pointercancel', function () { if (st && st.dragging) return; end(false); }, true);
+  /* the tap that ends a long-press must not open the full-screen preview */
+  window.addEventListener('click', function (e) { if (eatClick && Date.now() - eatClick < 450 && !e.target.closest('.cx-omenu')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest && cfgOf(e.target)) e.preventDefault(); }, true);
+  addEventListener('scroll', function () { if (menu && !(st && st.armed)) closeMenu(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); end(false); } });
+})();

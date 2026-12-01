@@ -2156,3 +2156,201 @@ html[data-glow=on] .card[data-pcat] .btn.gold::before{left:-80%;animation:cxShee
 .pd-main img{animation:none!important;opacity:1!important}
 .modal .bg{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(30,18,8,.62)}
 .opage .card[data-r],.modal [data-r]{opacity:1!important;transform:none!important;transition:none!important}
+
+/* ===== v2.5.0 NEW PRODUCT DESIGN: tap card -> full page ===== */
+.card[data-pd]{cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
+.card[data-pd]:focus-visible{outline:3px solid var(--gold,#b8892b);outline-offset:2px}
+.card[data-pd] .ph{display:block;aspect-ratio:1/1;height:auto;width:100%;position:relative}
+.card[data-pd] .cbody{padding:12px 12px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.card .cbody h3.pn{font-size:15.5px;font-weight:800;line-height:1.3;color:#1f1208;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.pn-ta{display:block;font-size:13.5px;font-weight:700;line-height:1.35;color:var(--gold2,#8a6414)}
+.rrow{display:flex;align-items:center;gap:8px;min-height:22px}
+.rchip{background:#2e7d32;color:#fff;font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:7px;line-height:1.5}
+.stk{font-size:12.5px;font-weight:800;color:#2e7d32}
+.stk.no{color:#c0392b}
+.pp{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+.pp-off{color:#2e7d32;font-weight:800;font-size:13.5px}
+.pp s{color:#8a7a6a;font-size:13.5px;font-weight:600}
+.pp b{font-size:21px;font-weight:900;color:#1f1208;letter-spacing:-.2px}
+.pp small{color:#7a5a1e;font-weight:700}
+.rw{font-size:12px;font-weight:700;color:#7a5a1e}
+.card[data-pd].oos .ph img{filter:grayscale(.6)}
+/* full page */
+#pModal{padding:0;place-items:stretch;z-index:570}
+#pModal .bg{display:none}
+#pModal .box{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:#fff;box-shadow:none;transform:translateX(100%);opacity:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;transition:transform .38s cubic-bezier(.22,1,.36,1)}
+#pModal.open .box{transform:none;opacity:1}
+.pdp{min-height:100%;display:flex;flex-direction:column;background:#fff;color:#2b1a0c}
+.pdp-bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#fffaf0;border-bottom:1px solid #eadcc0}
+.pdp-bar b{color:#4a2c1a;font-size:15px}
+.pdp-b{width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1;color:#4a2c1a;display:grid;place-items:center;background:transparent}
+.pdp-in{flex:1;width:100%;max-width:1040px;margin:0 auto}
+.pdp-img{position:relative}
+.pdp-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;aspect-ratio:1/1;background:#fdf5e4}
+.pdp-track::-webkit-scrollbar{display:none}
+.pdp-s{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;overflow:hidden}
+.pdp-s img,.pdp-s video{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.pdp-s video{cursor:auto}
+.pdp-rate{position:absolute;left:14px;bottom:14px;background:#fff;border-radius:10px;padding:6px 11px;font-size:14px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.pdp-rate i{color:#2e7d32;font-style:normal}
+.pdp-dots{display:flex;gap:6px;padding:10px 16px}
+.pdp-dots i{flex:1;height:4px;border-radius:2px;background:#e6d9c0;transition:background .25s}
+.pdp-dots i.on{background:#4a2c1a}
+.pdp-info{padding:8px 18px 22px}
+.pdp-cat{font-size:12px;font-weight:800;letter-spacing:.08em;color:#b8892b;text-transform:uppercase}
+.pdp-info h1{font-size:23px;line-height:1.25;margin:4px 0 0;color:#1f1208;font-weight:900}
+.pdp-info .pn-ta{font-size:18px;margin-top:5px}
+.pdp-info .pp{margin-top:14px}
+.pdp-info .pp b{font-size:32px}
+.pdp-info .pp-off{font-size:17px}
+.pdp-info .pp s{font-size:17px}
+.pdp-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.pdp-tag{background:#fff3d6;color:#7a5a1e;font-size:13px;font-weight:700;padding:5px 11px;border-radius:9px}
+.pdp-desc{font-size:15.5px;line-height:1.65;color:#3b2a1c;margin:14px 0 0}
+.pdp-call{margin-top:16px}
+.pdp-cta{position:sticky;bottom:0;z-index:6;display:flex;gap:12px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -4px 16px rgba(74,44,26,.12)}
+.pdp-cta .btn{flex:1;justify-content:center}
+@media(min-width:860px){.pdp-in{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding:26px 24px;align-items:start}.pdp-info{padding:0}.pdp-info h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){#pModal .box{transition-duration:.01ms}}
+
+/* ===== v2.5.1 fixes ===== */
+/* filtered-out cards must really disappear (".card[data-pd]{display:flex}" was winning over ".card.hide") */
+.card.hide,.card[data-pd].hide{display:none!important}
+/* product page photo: the WHOLE photo always sits inside the box (never cut), one photo per swipe */
+.pdp-track{aspect-ratio:1/1;max-height:min(100vw,68vh);width:100%;overscroll-behavior-x:contain;scroll-behavior:auto;background:#fdf5e4}
+.pdp-s{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;background:#fdf5e4}
+.pdp-s img,.pdp-s video{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center;-webkit-user-drag:none;user-select:none}
+@media(min-width:860px){.pdp-track{max-height:none}}
+/* Enquire + WhatsApp bar: small and neat */
+.pdp-cta{gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 12px rgba(74,44,26,.10)}
+.pdp-cta .btn{flex:1 1 0;min-width:0;min-height:44px;height:44px;padding:4px 10px;font-size:13px;gap:7px;border-width:1.5px;box-shadow:0 4px 10px rgba(34,164,93,.22);touch-action:manipulation}
+.pdp-cta .btn.line{box-shadow:none}
+.pdp-cta .btn svg{width:18px;height:18px;flex:none}
+.pdp-cta .btn .t{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:0}
+.pdp-cta .btn .t .ta,.pdp-cta .btn .t .en{display:block;white-space:nowrap;font-size:inherit;line-height:1.15}
+.pdp-cta .btn .t .ta{font-size:12.5px;font-weight:700}
+.pdp-cta .btn .t .en{font-size:11px;font-weight:600;opacity:.9}
+.pdp-cta .btn:active{transform:scale(.97)}
+.pdp-cta .btn::before,.pdp-cta .btn::after{display:none}
+html[data-glow=on] .pdp-cta .btn.wa{animation:none}
+/* the photo is laid over the whole slide box, so a tall or wide photo can never overflow and get cut */
+.pdp-s{position:relative}
+.pdp-s img,.pdp-s video{position:absolute;inset:0}
+.pdp-s .ph{position:absolute;inset:0}
+
+/* ===== v2.5.2 ===== */
+/* product page: Back button – clearly visible, light, a little bigger */
+.pdp-bar{padding:8px 12px}
+.pdp-b[data-close]{width:48px;height:48px;font-size:30px;font-weight:700;color:#4a2c1a;background:#fff1cf;border:1.5px solid #e6d3a3;box-shadow:0 2px 8px rgba(74,44,26,.14);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pdp-b[data-close]:active{transform:scale(.94);background:#ffe7ae}
+.pdp-b[data-share]{width:44px;height:44px;background:#fff8e6;border:1.5px solid #eadcc0;border-radius:50%}
+/* the 3 buttons on the product page (Call / Enquire / WhatsApp) are the SAME size – set in admin > Display & Sizes */
+.pdp-cta .btn,.pdp-call .btn{height:var(--pdp-btn-h,44px)!important;min-height:var(--pdp-btn-h,44px)!important;font-size:var(--pdp-btn-fs,13px)!important;padding:4px 10px!important;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.pdp-call{display:flex}
+.pdp-call .btn{width:calc((100% - 10px)/2);flex:none;box-shadow:0 4px 10px rgba(74,44,26,.2)}
+.pdp-cta .btn .t .ta,.pdp-call .btn .t .ta{font-size:calc(var(--pdp-btn-fs,13px) - .5px)}
+.pdp-cta .btn .t .en,.pdp-call .btn .t .en{font-size:calc(var(--pdp-btn-fs,13px) - 2px)}
+.pdp-call .btn .t{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.pdp-call .btn .t .ta,.pdp-call .btn .t .en{display:block;white-space:nowrap;font-weight:700}
+.pdp-call .btn svg{width:18px;height:18px;flex:none}
+
+/* ===== v2.5.2 speed: the browser skips drawing what is far off-screen (no option removed) ===== */
+#lppGrid .card,#plistGrid .card{content-visibility:auto;contain-intrinsic-size:auto 280px}
+@media(pointer:coarse){.card{transform:none!important}}
+
+/* ===== v2.5.3 ===== */
+/* product page: Call / Enquire / WhatsApp buttons sit together (not fixed), then the Close button is ALWAYS the last thing on the page – every screen size */
+.pdp-acts{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.pdp-acts .btn{width:100%;flex:none;height:var(--pdp-btn-h,48px)!important;min-height:var(--pdp-btn-h,48px)!important;padding:4px 14px!important;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:var(--pdp-btn-fs,14px)!important;box-shadow:0 4px 10px rgba(74,44,26,.2)}
+.pdp-acts .btn.line{box-shadow:none}
+.pdp-acts .btn svg{width:20px;height:20px;flex:none}
+.pdp-acts .btn .t{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.pdp-acts .btn .t .ta,.pdp-acts .btn .t .en{display:block;white-space:nowrap}
+.pdp-acts .btn .t .ta{font-weight:700}
+.pdp-acts .btn .t .en{font-weight:600;opacity:.9;font-size:.88em}
+.pdp-end{display:flex;justify-content:center;padding:6px 18px calc(34px + env(safe-area-inset-bottom,0px));width:100%;box-sizing:border-box}
+.pdp-end .pdp-closebtn{display:flex;margin:0 auto;width:100%;max-width:520px;justify-content:center;height:auto!important;min-height:56px!important;padding:8px 18px!important}
+.pdp-end .pdp-closebtn .t{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:8px;line-height:1.2;white-space:nowrap}
+.pdp-end .pdp-closebtn .t .ta,.pdp-end .pdp-closebtn .t .en{display:inline;white-space:nowrap}
+@media(min-width:860px){.pdp-end{max-width:1040px;margin:0 auto;padding:10px 24px 40px}.pdp-acts{max-width:520px}}
+/* ===== v2.5.4 : medium, neat buttons on offer cards and offer pages ===== */
+.of-go{display:inline-flex!important;width:fit-content!important;max-width:100%;align-self:flex-start;justify-self:start;min-width:0;min-height:40px!important;padding:7px 20px!important;font-size:13.5px!important;border-radius:999px}
+.of-go .t{display:inline-flex!important;flex-wrap:nowrap!important;white-space:nowrap;gap:6px;align-items:center;justify-content:center}
+.of-go .ta,.of-go .en{font-size:13.5px!important}
+.of-go .en{margin-left:0!important;opacity:.92}
+.opage .op-cta{gap:10px;margin-top:22px}
+.opage .op-cta{flex-direction:column;flex-wrap:nowrap;align-items:stretch;width:100%;max-width:300px;margin-left:auto;margin-right:auto}
+@media(min-width:760px){.opage .op-cta{flex-direction:row;flex-wrap:wrap;max-width:none}.opage .op-cta .btn{flex:1 1 220px!important}}
+.opage .op-cta .btn{flex:none;width:100%;box-sizing:border-box;min-height:44px!important;padding:6px 14px!important;font-size:13px!important;gap:8px;font-weight:700}
+.opage .op-cta .btn svg{width:18px;height:18px;flex:none}
+.opage .op-cta .btn .t{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.opage .op-cta .btn .t .ta{font-size:13px;font-weight:700;display:block}
+.opage .op-cta .btn .t .en{font-size:11px;font-weight:600;opacity:.92;display:block}
+.opage .op-closebtn{min-height:42px!important;min-width:0;width:min(100%,300px);margin:16px auto 0;padding:6px 18px!important;font-size:13px!important}
+.opage .op-closebtn .t{display:inline-flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:7px;white-space:nowrap;line-height:1.2}
+.opage .op-closebtn .t .ta,.opage .op-closebtn .t .en{display:inline;font-size:13px}
+.opage .lp-foot .btn{min-height:42px!important;width:min(100%,300px);min-width:0;font-size:13px!important;padding:6px 18px!important}
+
+/* ===== v2.5.4 : top announcement bar – colourful + animated (all settings in Admin > Header & Footer) ===== */
+.annc{--ab1:#c2185b;--ab2:#ff6f00;--at:#fff;--as:10s;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;padding:8px 14px;color:var(--at);font-size:13.5px;line-height:1.35;text-align:center;isolation:isolate}
+.annc.bold .ann-txt,.annc.bold .ann-txt .ta,.annc.bold .ann-txt .en{font-weight:700}
+.annc{background:linear-gradient(90deg,#c2185b,#ff6f00,#f9a825,#ff6f00,#c2185b);background-size:300% 100%}
+.annc.ann-rainbow{background-image:linear-gradient(90deg,#ff512f,#dd2476,#7b2ff7,#2196f3,#00c9a7,#ff512f)}
+.annc.ann-gold{background-image:linear-gradient(90deg,#3b2414,#8a5a1c,#e0a93b,#8a5a1c,#3b2414)}
+.annc.ann-green{background-image:linear-gradient(90deg,#0b7a43,#22c55e,#0f9d58,#22c55e,#0b7a43)}
+.annc.ann-royal{background-image:linear-gradient(90deg,#1e1b4b,#4338ca,#7c3aed,#4338ca,#1e1b4b)}
+.annc.ann-brown{background-image:linear-gradient(90deg,var(--brown),var(--brown2),var(--brown))}
+.annc.ann-custom{background-image:linear-gradient(90deg,var(--ab1),var(--ab2),var(--ab1))}
+.annc.flow{animation:annFlow calc(var(--as)*2) linear infinite}
+@keyframes annFlow{0%{background-position:0 0}100%{background-position:-300% 0}}
+.ann-in{min-width:0;flex:0 1 auto;overflow:hidden}
+.annc.ann-fx-marquee .ann-in{flex:1 1 auto}
+.ann-txt{display:inline-block}
+.annc .ann-txt .ta,.annc .ann-txt .en{display:inline}
+.annc .ann-txt .en{margin-left:8px}
+.ann-d{flex:none;font-size:15px;white-space:nowrap;animation:annDeco 2.4s ease-in-out infinite}
+.ann-d.r{animation-delay:-1.2s}
+@keyframes annDeco{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.18)}}
+/* light sweep */
+.annc.ann-fx-shine::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:annShine var(--as) ease-in-out infinite;pointer-events:none;z-index:-1}
+@keyframes annShine{0%{left:-40%}55%,100%{left:130%}}
+.annc.ann-fx-pulse .ann-txt{animation:annPulse calc(var(--as)/4) ease-in-out infinite}
+@keyframes annPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.05);opacity:.88}}
+.annc.ann-fx-bounce .ann-txt{animation:annBounce calc(var(--as)/4) ease-in-out infinite}
+@keyframes annBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.annc.ann-fx-glow .ann-txt{animation:annGlow calc(var(--as)/3) ease-in-out infinite}
+@keyframes annGlow{0%,100%{text-shadow:0 0 2px rgba(255,255,255,.2)}50%{text-shadow:0 0 6px #fff,0 0 14px rgba(255,255,255,.85)}}
+/* scrolling */
+.ann-track{display:inline-flex;white-space:nowrap;width:max-content;animation:annMq var(--as) linear infinite;will-change:transform}
+.ann-track .ann-txt{padding-right:56px;flex:none}
+@keyframes annMq{0%{transform:translateX(0)}100%{transform:translateX(-25%)}}
+.annc.ann-fx-marquee:hover .ann-track{animation-play-state:paused}
+@media(max-width:759px){.annc{padding:6px 10px;font-size:12.5px}.ann-d{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.annc,.annc *,.annc::after{animation:none!important}}
+/* floating WhatsApp button: hidden at the footer bottom line (copyright / website-credit area), comes back when scrolling up above the line */
+html body .fab.foot-end .wa{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(.8)!important;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+
+/* ===== v2.5.5: page open / close effect – chosen in Admin > Display & Sizes > Animations & effects (default = smooth zoom in, smooth zoom out) ===== */
+html{--pgfx-from:scale(.84);--pgfx-from-m:scale(.84);--pgfx-o:0;--pgfx-in:.46s;--pgfx-out:.34s;--pgfx-curve:cubic-bezier(.22,1,.36,1)}
+html[data-pgfx=zoomout]{--pgfx-from:scale(1.14);--pgfx-from-m:scale(1.14)}
+html[data-pgfx=fade]{--pgfx-from:none;--pgfx-from-m:none}
+html[data-pgfx=rise]{--pgfx-from:translate3d(0,60px,0);--pgfx-from-m:translate3d(0,60px,0)}
+html[data-pgfx=drop]{--pgfx-from:translate3d(0,-60px,0);--pgfx-from-m:translate3d(0,-60px,0)}
+html[data-pgfx=slide]{--pgfx-from:translate3d(100%,0,0);--pgfx-from-m:translate3d(60px,0,0)}
+html[data-pgfx=flip]{--pgfx-from:perspective(1000px) rotateX(-14deg) scale(.92);--pgfx-from-m:perspective(1000px) rotateX(-14deg) scale(.92)}
+html[data-pgfx] .opage{transform:var(--pgfx-from);opacity:0;transform-origin:50% 40%;box-shadow:none;will-change:transform,opacity;transition:opacity calc(var(--pgfx-out) - .04s) ease-in,transform var(--pgfx-out) cubic-bezier(.4,0,.8,.6),visibility 0s linear var(--pgfx-out)}
+html[data-pgfx] .opage.open{transform:none;opacity:1;visibility:visible;transition:opacity calc(var(--pgfx-in) - .1s) ease-out,transform var(--pgfx-in) var(--pgfx-curve),visibility 0s}
+html[data-pgfx=slide] .opage{opacity:1}
+html[data-pgfx] .modal .box{transform:var(--pgfx-from-m);opacity:0;transform-origin:50% 45%;transition:opacity calc(var(--pgfx-out) - .04s) ease-in,transform var(--pgfx-out) cubic-bezier(.4,0,.8,.6)}
+html[data-pgfx] .modal.open .box{transform:none;opacity:1;transition:opacity calc(var(--pgfx-in) - .1s) ease-out,transform var(--pgfx-in) var(--pgfx-curve)}
+html[data-pgfx] .modal{transition:visibility 0s linear var(--pgfx-out)}
+html[data-pgfx] .modal.open{transition-delay:0s}
+@media(prefers-reduced-motion:reduce){html[data-pgfx] .opage,html[data-pgfx] .opage.open,html[data-pgfx] .modal .box,html[data-pgfx] .modal.open .box{transition-duration:.01ms!important}}
+/* product "View details" page (full screen) uses the same chosen effect */
+html[data-pgfx] #pModal .bg{display:block}
+html[data-pgfx] #pModal .box{transform:var(--pgfx-from);opacity:0;transform-origin:50% 45%;transition:opacity calc(var(--pgfx-out) - .04s) ease-in,transform var(--pgfx-out) cubic-bezier(.4,0,.8,.6)}
+html[data-pgfx] #pModal.open .box{transform:none;opacity:1;transition:opacity calc(var(--pgfx-in) - .1s) ease-out,transform var(--pgfx-in) var(--pgfx-curve)}
+html[data-pgfx=slide] #pModal .box{opacity:1}
+/* v2.5.5: product names are never cut – the full name always shows (the card grows a little instead); map never wider than the screen */
+.card .cbody h3.pn{display:block;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:anywhere}
+.map iframe,.contact iframe{max-width:100%}

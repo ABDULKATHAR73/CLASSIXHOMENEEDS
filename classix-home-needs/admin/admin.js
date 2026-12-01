@@ -213,7 +213,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 const isVideoUrl = u => /\.(mp4|webm|mov)($|\?)/i.test(String(u || ''));
 const vidTag = u => `<video src="${esc(u)}#t=0.3" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;background:#000;border-radius:inherit;pointer-events:none"></video><b class="vbadge">🎬 VIDEO</b>`;
 const isPdfUrl = u => /\.pdf($|\?)/i.test(String(u || ''));
-const DEFAULT_LOGO = '/uploads/classix-logo.png';
+const DEFAULT_LOGO = '/uploads/classix-logo-v3.png';
 /* picture preview: normal photo, or a clear "PDF" tile for PDF files (a PDF can never be shown as a background picture) */
 const sndOn = u => /[?&]snd=1\b/.test(String(u || ''));
 const css = u => !u ? '' : isVideoUrl(u) ? `data-vid="1" data-vurl="${esc(u)}" data-snd="${sndOn(u) ? 1 : 0}"` : isPdfUrl(u) ? 'data-pdf="1"' : `style="background-image:url('${esc(u)}')"`;
@@ -304,7 +304,7 @@ function setSide(open, focus = true) {
 function layout() {
   if (!$('#shell')) {
     $('#app').innerHTML = `<div class="shell" id="shell"><div class="scrim" id="scrim"></div>
-    <aside id="side" aria-label="Admin menu" aria-hidden="true"><div class="side-top"><div><div class="lg">Classix Home Needs</div><div class="sm">Admin Dashboard</div></div><button type="button" class="side-close" id="sideClose" aria-label="Close menu">✕ <span>Close</span></button></div>
+    <aside id="side" aria-label="Admin menu" aria-hidden="true"><div class="side-top"><div><img class="alogo side" src="${esc((C() && C().site && C().site.logo) || DEFAULT_LOGO)}" alt="Classix Home Needs"><div class="lg">Classix Home Needs</div><div class="sm">Admin Dashboard</div></div><button type="button" class="side-close" id="sideClose" aria-label="Close menu">✕ <span>Close</span></button></div>
     <button type="button" class="nv find-nv" id="findBtn" title="Open the website here, tap anything, and see every setting for it"><span>🎯</span>Find setting</button>
     <div class="nvs"><input type="search" id="navSearch" placeholder="Search any option… (whatsapp, price, phone)" autocomplete="off" aria-label="Search admin options"></div><div id="navRes" class="nv-res" hidden></div><nav aria-label="Admin sections">${(NAV = buildNav()).map(([k, i, l]) => `<button type="button" class="nv" data-tab="${k}"><span>${i}</span>${l}</button>`).join('')}</nav>
 </aside>
@@ -550,7 +550,9 @@ const tabsBar = (id, list, cur) => `<div class="tabs" id="${id}">${list.map(([k,
 const saveBar = (label = 'Save changes') => `<div class="savebar"><button class="btn gold" id="saveBtn">💾 ${label}</button><button type="button" class="btn out" data-viewsite>View website</button></div>`;
 async function updateBadge() { try { const d = await api('/reviews', { poll: true }); const b = $('#side [data-tab=reviews]'); if (!b) return; let x = $('.badge', b); if (d.pending) { if (!x) { x = document.createElement('em'); x.className = 'badge'; b.appendChild(x); } x.textContent = d.pending; } else if (x) x.remove(); } catch { /* ignore */ } }
 let lastNav = null, navPop = false, aSkip = 0, aLayer = 0, aExit = false;
-const navKey = () => tab + '|' + (sub && sub[tab] || '');
+const navKey = () => tab + '|' + (sub && sub[tab] || '') + '|' + (sub && sub.editP !== undefined ? 'e' + sub.editP : '');
+/* leave the product editor = ONE step back (same as the phone Back button), so the history never piles up */
+function leaveEditor() { try { const hs = history.state; if (hs && hs.cxa === 'products' && hs.sub && hs.sub.editP !== undefined && history.length > 1 && tab === 'products') { history.back(); return; } } catch { /* ignore */ } delete sub.editP; render(); }
 function pageFx(kind) { const c = $('#content'); if (!c) return; c.classList.remove('pg-fwd', 'pg-back'); void c.offsetWidth; c.classList.add(kind); }
 function render() {
   updateBadge(); dirty = false; const c = $('#content');
@@ -764,10 +766,18 @@ const views = {
     if (sub.editP !== undefined) return productForm(c, sub.editP);
     const q = (sub.q || '').toLowerCase(); const list = products.filter(p => !q || (p.name + ' ' + (p.nameTa || '')).toLowerCase().includes(q));
     c.innerHTML = head('Products', 'Showcase products – no cart. Customers send an enquiry on WhatsApp.') + `
-    <div class="card"><div class="row"><button class="btn gold" id="addP">+ Add product</button><input id="pq" placeholder="Search products…" value="${esc(sub.q || '')}" style="flex:1;min-width:160px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit"></div></div>
+    <div class="card"><div class="row"><button class="btn gold" id="addP">+ Add product</button><button class="btn out" id="genTaAll" title="Fills the Tamil name of every product that has none">↻ Make Tamil names for all</button><input id="pq" placeholder="Search products…" value="${esc(sub.q || '')}" style="flex:1;min-width:160px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit"></div></div>
+    <div class="card"><h3>Product order on the website</h3><div class="grid2">
+      <div class="f"><label>Which product comes first?</label><select id="po-order">${[['newest', '1. Newest first – the LAST product I add comes FIRST (recommended)'], ['pinned', '2. Only the products I tick “Show first on website” come first, then newest'], ['oldest', '3. Oldest first'], ['az', '4. Name A → Z'], ['priceLow', '5. Price: low → high'], ['priceHigh', '6. Price: high → low']].map(([v, t]) => `<option value="${v}" ${(C().site.productOrder || 'newest') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="f" style="grid-column:1/-1"><label>How many products show on the website home page: <b id="po-n-v"></b></label><input type="range" id="po-n" min="0" max="50" step="1" style="width:100%"><small class="hint">0 = show ALL products · 6 = only 6 · 50 = up to 50. Same number for every category; the rest open with “View all products”.</small></div>
+      <div class="f"><label>Which products show on the HOME page?</label><select id="po-home">${[['order', 'All products – in the order chosen on the left'], ['picked', 'Only the products I tick “Show on home page” (the rest open with View all products)']].map(([v, t]) => `<option value="${v}" ${(C().site.homeProducts || 'order') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+      <p class="ps">Tick “Show on home page” inside each product (or in Home Page Settings). Nothing changes on the website until you press Save.</p><button class="btn gold" id="po-save" type="button">💾 Save product display settings</button></div>
     <div class="card tw"><table><thead><tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>Retail / Wholesale</th><th>Status</th><th></th></tr></thead><tbody>
-    ${list.map(p => { const ct = cats.find(x => x.id === p.category) || {}; const im = (p.images || [])[0]; return `<tr><td><div class="thumb" ${css(im)}>${im ? '' : esc(ct.icon || '🛍️')}</div></td><td><b>${esc(p.name)}</b><br><small>${esc(p.nameTa || '')}</small></td><td>${esc(ct.name || '')}</td><td>${p.price != null && p.price !== '' ? '₹' + p.price : '—'}</td><td>${p.retail ? '<span class="pill g">Retail</span> ' : ''}${p.wholesale ? '<span class="pill o">Wholesale</span>' : ''}</td><td>${p.visible === false ? '<span class="pill r">Hidden</span>' : p.featured ? '<span class="pill g">Featured</span>' : 'Shown'}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn out sm" data-edit="${p.id}">Edit</button><button class="btn red sm" data-del="${p.id}">Delete</button></div></td></tr>`; }).join('') || '<tr><td colspan="7">No products</td></tr>'}</tbody></table></div>`;
+    ${list.map(p => { const ct = cats.find(x => x.id === p.category) || {}; const im = (p.images || [])[0]; return `<tr><td><div class="thumb" ${css(im)}>${im ? '' : esc(ct.icon || '🛍️')}</div></td><td><b>${esc(p.name)}</b><br><small>${esc(p.nameTa || '')}</small></td><td>${esc(ct.name || '')}</td><td>${p.price != null && p.price !== '' ? '₹' + p.price : '—'}</td><td>${p.retail ? '<span class="pill g">Retail</span> ' : ''}${p.wholesale ? '<span class="pill o">Wholesale</span>' : ''}</td><td>${p.visible === false ? '<span class="pill r">Hidden</span>' : p.featured ? '<span class="pill g">Featured</span>' : 'Shown'}${p.onHome ? ' <span class="pill o">Home</span>' : ''}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn out sm" data-edit="${p.id}">Edit</button><button class="btn red sm" data-del="${p.id}">Delete</button></div></td></tr>`; }).join('') || '<tr><td colspan="7">No products</td></tr>'}</tbody></table></div>`;
+    { const rn = $('#po-n'), rv = $('#po-n-v'), cur = C().site.productsHomeCount, v0 = cur === undefined || cur === null || cur === '' || !isFinite(Number(cur)) ? 8 : Math.max(0, Math.min(50, Math.floor(Number(cur)))); rn.value = v0; const lab = v => rv.textContent = +v === 0 ? '0 (all products)' : v; lab(v0); rn.oninput = () => lab(rn.value); }
+    $('#po-save').onclick = async () => { const st = C().site; st.productOrder = $('#po-order').value; st.homeProducts = $('#po-home').value; st.productsHomeCount = +$('#po-n').value; if (await persist()) toast('Saved ✓ – live on the website now'); };
     $('#addP').onclick = () => { sub.editP = ''; render(); };
+    $('#genTaAll').onclick = async () => { const todo = C().products.filter(p => !String(p.nameTa || '').trim()); if (!todo.length) return toast('All products already have a Tamil name'); if (!confirm('Make a Tamil name for ' + todo.length + ' product(s) that have none? Names that already exist are not changed.')) return; todo.forEach(p => { p.nameTa = trText(p.name); }); await persist(); toast('Tamil names made for ' + todo.length + ' products ✓ – open a product to correct any word'); render(); };
     $('#pq').oninput = e => { sub.q = e.target.value; const p = e.target.selectionStart; render(); const n = $('#pq'); n.focus(); n.setSelectionRange(p, p); };
     $$('[data-edit]', c).forEach(b => b.onclick = () => { sub.editP = b.dataset.edit; render(); window.scrollTo(0, 0); });
     $$('[data-del]', c).forEach(b => b.onclick = async () => { if (!confirm('Delete this product?')) return; C().products = C().products.filter(p => p.id !== b.dataset.del); await persist(); toast('Deleted'); render(); });
@@ -937,12 +947,12 @@ const views = {
   },
   chrome(c) {
     formPage(c, 'Header & Footer', 'Everything at the very top and very bottom of the customer website: announcement bar, header, footer, “Website created by” credit and the title shown on Google. To change the SIZE of the shop name, logo, language button and menu button, open Display & Sizes → Header.', [{ group: 'site', fields: [
-      ['-', 'Top announcement bar (leave both boxes empty to hide it)'], ['announcementTa', 'Announcement – Tamil / தமிழ்'], ['announcement', 'Announcement – English'],
+      ['-', 'Top announcement bar (colourful, animated)'], ['annOn', 'Show the announcement bar on the website (untick = fully hidden)', 'bool', '', true], ['announcementTa', 'Announcement text – Tamil / தமிழ்'], ['announcement', 'Announcement text – English'], ['annStyle', 'Colour design', 'select', [['festive', '🎆 Festive (pink – orange – gold)'], ['rainbow', '🌈 Rainbow'], ['gold', '👑 Royal gold'], ['green', '🌿 Fresh green'], ['royal', '💜 Royal purple'], ['brown', '🤎 Classic brown'], ['custom', '🎨 My own colours (set below)']]], ['annC1', 'My own colour – first (used only for “My own colours”)', 'color', '#c2185b'], ['annC2', 'My own colour – second (used only for “My own colours”)', 'color', '#ff6f00'], ['annTextColor', 'Text colour', 'color', '#ffffff'], ['annEffect', 'Text animation', 'select', [['shine', '✨ Shine – light sweeps across'], ['marquee', '➡️ Scrolling text (moves right to left)'], ['pulse', '💓 Gentle pulse'], ['bounce', '⬆️ Soft bounce'], ['glow', '🌟 Glowing text'], ['none', '⛔ No text animation']]], ['annSpeed', 'Animation speed – seconds for one round (smaller = faster)', 'range', [4, 40, 1, ' s'], 10], ['annFlow', 'Moving colour flow in the background', 'bool', '', true], ['annBold', 'Bold text', 'bool', '', true], ['uiAnnH', 'Bar height – the box of the top announcement (px). Small number = thin bar, big number = tall bar. Empty = automatic', 'num', 'Example: 30 = thin, 40 = normal, 60 = tall'], ['annDeco', 'Small emojis on both sides (empty = none)', 'text', 'Example: ✨ 🎉 – separate with a space'],
       ['-', 'Header'], ['estShow', 'Show “EST. year” above the shop name (computers)', 'bool', '', true], ['callPill', 'Show the phone-number button in the header (computers)', 'bool', '', true], ['langBtn', 'Show the Tamil / English language switch', 'bool', '', true], ['uiHdrLayout', 'Header layout on computers, laptops and tablets', 'select', [['split', 'Logo in the left corner, shop name in the centre'], ['together', 'Logo and shop name together in the centre']]],
       ['-', 'Footer'], ...pairs(['footerText', 'Footer text']), ['copyright', 'Copyright text'], ['footerShowGst', 'Show GSTIN in the footer (set it in Store Settings)', 'bool', '', false],
       ['-', '“Website created by” credit'], ['creatorShow', 'Show the credit line', 'bool', '', true], ['creatorLabelTa', 'Wording – Tamil / தமிழ் (optional)'], ['creatorLabelEn', 'Wording – English', 'text', 'Default: Website created by'], ['creatorName', 'Creator name'], ['creatorPhone', 'Creator mobile (visitors can tap to call)'], ['creatorLink', 'Creator website link (optional)', 'text', 'https://…'],
       ['-', '“Leave the website?” box (shown when a visitor presses Back on the first page)'], ['exitLogoOn', 'Show the logo in this box', 'bool', '', true], ['exitLogo', 'Logo for this box (empty = the shop logo)', 'img'], ['exitLogoSize', 'Logo height (px)', 'num', 'Leave empty = automatic'], ['exitNameOn', 'Show the shop name in this box (the name comes from Store Settings automatically)', 'bool', '', true], ...pairs(['exitTitle', 'Question / title'], ['exitText', 'Message under the title'], ['exitStay', '“Stay” button'], ['exitGo', '“Exit” button'], ['exitHint', 'Small hint at the bottom']),
-      ['-', 'How the website appears on Google and in the browser tab'], ['seoTitle', 'Page title', 'text', 'Leave empty to use the shop name automatically'], ['seoDesc', 'Short description', 'area', 'Leave empty to build it from your tagline'], ['seoKeywords', 'Other names people search for (comma separated)', 'text', 'Example: Classic Home Needs, Classix Home Needs Natham, CLA Home Needs. Used in the Google data of the page.'], ['googleVerify', 'Google Search Console verification code (optional)', 'text', 'Paste only the code from the “HTML tag” method, e.g. abc123XYZ…']] }]);
+      ['-', 'How the website appears on Google and in the browser tab'], ['seoTitle', 'Page title', 'text', 'Leave empty to use the shop name automatically'], ['seoDesc', 'Short description', 'area', 'Leave empty to build it from your tagline'], ['seoKeywords', 'Other names people search for (comma separated)', 'text', 'Example: Classic Home Needs, Classix Home Needs Natham, CLA Home Needs. Used in the Google data of the page.'], ['googleVerify', 'Google Search Console verification code (optional)', 'text', 'Paste only the code from the “HTML tag” method, e.g. abc123XYZ…'], ['googleRating', 'Google rating shown in the FAQ (optional)', 'text', 'Only if true today, e.g. 4.9. Shown with the review count below, not as star markup.'], ['googleReviews', 'Google review count (optional)', 'text', 'Example: 190'], ['bingVerify', 'Bing Webmaster verification code (optional)', 'text', 'Bing Webmaster Tools > HTML meta tag method: paste only the content value.'], ['geoLat', 'Shop latitude (optional, for Google Maps data)', 'text', 'Open the shop on Google Maps, right-click the pin, click the first number. Example: 10.22345. Leave empty if not sure.'], ['geoLng', 'Shop longitude (optional)', 'text', 'The second number from the same click. Example: 78.23456']] }]);
   },
   typography(c) {
     const T = window.CXTypo; const cur = T.resolve(C().site); let st = { ...cur };
@@ -1086,12 +1096,12 @@ const views = {
     $('#bnReset', c).onclick = async () => { if (!confirm('Reset the banner sizes and effects to the recommended values?')) return; Object.assign(C().site, DEFB); if (await persist()) { toast('Banner reset – live on the website ✓'); render(); } };
   },
   display(c) {
-    const DEF = { uiZoom: 100, uiHeroHeightM: 420, uiHeroHeightD: 600, uiHeroTitleM: 26, uiHeroTitleD: 54, uiLogo: 56, uiNameShow: true, uiFabLabel: false, offersHomeCount: 3, galleryHomeCount: 6, festBarOn: true, festAuto: 5, festBtnOn: true, uiBrandWrap: false, festH: null, festFont: null, festBtnFont: null, uiBrandFont: null, uiBrandTaFont: null, uiLangH: null, uiLangFont: null, uiMenuBtn: null, uiQnavH: null, uiQnavFont: null, uiAnnFont: null, uiBtnH: null, uiBtnFont: null, uiBtnPadX: null, uiBtnRadius: null, uiCardBtnFont: null, uiCardBtnH: null, uiCardTitleFont: null, uiCardTextFont: null, uiPriceFont: null, uiSecTitleFont: null, uiFooterFont: null, reviewsHomeCount: 1, offerItemPrices: true, imgFit: 'contain', imgFitHero: 'contain', imgFitProducts: 'contain', imgFitGallery: 'contain', imgFitOffers: 'contain', imgFitAbout: 'contain', uiColsM: '2', uiColsD: '4', uiRatio: '1/1', uiCatIcon: 72, uiCatColsM: '2', uiGalColsM: '2', uiGalColsD: '4', uiSecPad: 56, uiRadius: 20, uiAnim: 'full', uiGlow: true, glowBoxes: true, glowSecHero: true, glowSecFest: true, glowSecCategories: true, glowSecProducts: true, glowSecRw: true, glowSecOffers: true, glowSecWhy: true, glowSecStats: true, glowSecGallery: true, glowSecAbout: true, glowSecReviews: true, glowSecContact: true, glowSecFab: true, glowSecHeader: true, glowSecFooter: true, mouseOn: true, mouseStyle: 'soft', mouseSize: 300, mouseC1: '#e8c97a', mouseC2: '#ff9a3c', mouseOpacity: 100, mouseLag: 35, glowW: 2.5, glowSpeed: 1.6, glowArc: 30, uiColorBrown: '', uiColorBrown2: '', uiColorGold: '', uiColorGold2: '', uiColorCream: '' };
+    const DEF = { uiZoom: 100, uiHeroHeightM: 420, uiHeroHeightD: 600, uiHeroTitleM: 26, uiHeroTitleD: 54, uiLogo: 56, uiNameShow: true, uiFabLabel: false, offersHomeCount: 3, galleryHomeCount: 6, festBarOn: true, festAuto: 5, festBtnOn: true, uiBrandWrap: false, festH: null, festFont: null, festBtnFont: null, uiBrandFont: null, uiBrandTaFont: null, uiLangH: null, uiLangFont: null, uiMenuBtn: null, uiQnavH: null, uiQnavFont: null, uiAnnFont: null, uiAnnH: null, uiBtnH: null, uiBtnFont: null, uiBtnPadX: null, uiBtnRadius: null, uiCardBtnFont: null, uiCardBtnH: null, uiCardTitleFont: null, uiCardTextFont: null, uiPriceFont: null, uiSecTitleFont: null, uiFooterFont: null, reviewsHomeCount: 1, offerItemPrices: true, imgFit: 'contain', imgFitHero: 'contain', imgFitProducts: 'contain', imgFitGallery: 'contain', imgFitOffers: 'contain', imgFitAbout: 'contain', uiColsM: '2', uiColsD: '4', uiRatio: '1/1', uiCatIcon: 72, uiCatColsM: '2', uiGalColsM: '2', uiGalColsD: '4', uiSecPad: 56, uiRadius: 20, uiAnim: 'full', uiPageFx: 'zoom', uiGlow: true, glowBoxes: true, glowSecHero: true, glowSecFest: true, glowSecCategories: true, glowSecProducts: true, glowSecRw: true, glowSecOffers: true, glowSecWhy: true, glowSecStats: true, glowSecGallery: true, glowSecAbout: true, glowSecReviews: true, glowSecContact: true, glowSecFab: true, glowSecHeader: true, glowSecFooter: true, mouseOn: true, mouseStyle: 'soft', mouseSize: 300, mouseC1: '#e8c97a', mouseC2: '#ff9a3c', mouseOpacity: 100, mouseLag: 35, glowW: 2.5, glowSpeed: 1.6, glowArc: 30, uiColorBrown: '', uiColorBrown2: '', uiColorGold: '', uiColorGold2: '', uiColorCream: '' };
     const F = [
-      ['-', 'Header – shop name, logo and the two side buttons'], ['uiBrandFont', 'Shop name size – English (px)', 'num', 'Leave empty = automatic'], ['uiBrandTaFont', 'Shop name size – Tamil (px)', 'num', 'Leave empty = automatic'], ['uiBrandWrap', 'Let a long shop name wrap onto two lines (instead of “…”)', 'bool'], ['uiLangH', 'Language button (த | EN) – height (px)', 'num', 'Leave empty = automatic'], ['uiLangFont', 'Language button – text size (px)', 'num', 'Leave empty = automatic'], ['uiMenuBtn', 'Menu button (☰) – size (px)', 'num', 'Leave empty = automatic'], ['uiQnavH', 'Quick menu pills under the header – height (px)', 'num', 'Leave empty = automatic'], ['uiQnavFont', 'Quick menu pills – text size (px)', 'num', 'Leave empty = automatic'], ['uiAnnFont', 'Top announcement text size (px)', 'num', 'Leave empty = automatic'],
-      ['-', 'Buttons (all buttons on the website)'], ['uiBtnH', 'Button height (px)', 'num', 'Leave empty = automatic'], ['uiBtnFont', 'Button text size (px)', 'num', 'Leave empty = automatic'], ['uiBtnPadX', 'Space inside buttons – left & right (px)', 'num', 'Leave empty = automatic'], ['uiBtnRadius', 'Button corner roundness (px)', 'num', 'Leave empty = automatic'], ['uiCardBtnFont', 'Product-card buttons (Details / Enquire) – text size (px)', 'num', 'Leave empty = automatic'], ['uiCardBtnH', 'Product-card buttons – height (px)', 'num', 'Leave empty = automatic'],
+      ['-', 'Header – shop name, logo and the two side buttons'], ['uiBrandFont', 'Shop name size – English (px)', 'num', 'Leave empty = automatic'], ['uiBrandTaFont', 'Shop name size – Tamil (px)', 'num', 'Leave empty = automatic'], ['uiBrandWrap', 'Let a long shop name wrap onto two lines (instead of “…”)', 'bool'], ['uiLangH', 'Language button (த | EN) – height (px)', 'num', 'Leave empty = automatic'], ['uiLangFont', 'Language button – text size (px)', 'num', 'Leave empty = automatic'], ['uiMenuBtn', 'Menu button (☰) – size (px)', 'num', 'Leave empty = automatic'], ['uiQnavH', 'Quick menu pills under the header – height (px)', 'num', 'Leave empty = automatic'], ['uiQnavFont', 'Quick menu pills – text size (px)', 'num', 'Leave empty = automatic'], ['uiAnnFont', 'Top announcement text size (px)', 'num', 'Leave empty = automatic'], ['uiAnnH', 'Top announcement bar – box height (px)', 'num', 'Leave empty = automatic. Small = thin bar, big = tall bar'],
+      ['-', 'Buttons (all buttons on the website)'], ['uiBtnH', 'Button height (px)', 'num', 'Leave empty = automatic'], ['uiBtnFont', 'Button text size (px)', 'num', 'Leave empty = automatic'], ['uiBtnPadX', 'Space inside buttons – left & right (px)', 'num', 'Leave empty = automatic'], ['uiBtnRadius', 'Button corner roundness (px)', 'num', 'Leave empty = automatic'], ['uiCardBtnFont', 'Product-card buttons (Details / Enquire) – text size (px)', 'num', 'Leave empty = automatic'], ['uiPdpBtnH', 'Product page: Call / Enquire / WhatsApp buttons – height (px) (all 3 are the same size)', 'num', 'Empty = 44'], ['uiPdpBtnFont', 'Product page: Call / Enquire / WhatsApp buttons – text size (px)', 'num', 'Empty = 13'], ['uiCardBtnH', 'Product-card buttons – height (px)', 'num', 'Leave empty = automatic'],
       ['-', 'Text sizes – cards, prices, titles, footer'], ['uiCardTitleFont', 'Product name size (px)', 'num', 'Leave empty = automatic'], ['uiCardTextFont', 'Product description size (px)', 'num', 'Leave empty = automatic'], ['uiPriceFont', 'Price size (px)', 'num', 'Leave empty = automatic'], ['uiSecTitleFont', 'Section heading size (px)', 'num', 'Leave empty = automatic'], ['uiFooterFont', 'Footer text size (px)', 'num', 'Leave empty = automatic'],
-      ['-', 'Animations & effects'], ['uiAnim', 'Scroll animations', 'select', [['full', 'Full (recommended)'], ['light', 'Light (smoother on old phones)'], ['off', 'Off']]], ['uiScrollFx', 'Scroll effect style (how items appear while scrolling)', 'select', [['rise', 'Rise up & fade (default)'], ['zoom', 'Zoom in'], ['slide', 'Slide in from the sides'], ['bounce', 'Bouncy pop']], 'rise'], ['uiGlow', 'Glowing, shining button effects', 'bool'], ['glowBoxes', 'Running glow light round every box (ON / OFF)', 'bool'], ['glowC1', 'Glow colour 1', 'color', '#ff3b6b'], ['glowC2', 'Glow colour 2', 'color', '#ffb02e'], ['glowC3', 'Glow colour 3', 'color', '#3ddc84'], ['glowC4', 'Glow colour 4', 'color', '#3fb4ff'], ['glowC5', 'Glow colour 5 (set all 5 the same for a single colour)', 'color', '#a78bfa'], ['glowW', 'Glow line thickness', 'range', [1, 6, 0.5, ' px']], ['glowSpeed', 'Time for one round of the box (smaller = faster)', 'range', [0.6, 20, 0.1, ' s']], ['glowArc', 'Colour length: how much of the border is coloured (the rest stays white)', 'range', [5, 100, 5, ' %']],
+      ['-', 'Animations & effects'], ['uiAnim', 'Scroll animations', 'select', [['full', 'Full (recommended)'], ['light', 'Light (smoother on old phones)'], ['off', 'Off']]], ['uiScrollFx', 'Scroll effect style (how items appear while scrolling)', 'select', [['rise', 'Rise up & fade (default)'], ['zoom', 'Zoom in'], ['slide', 'Slide in from the sides'], ['bounce', 'Bouncy pop']], 'rise'], ['uiPageFx', 'How pages open & close (View details, Offers, Gallery, all sub pages)', 'select', [['zoom', '🔍 Zoom in – smooth open, smooth close (recommended)'], ['zoomout', '🔎 Zoom out (comes from big to normal)'], ['fade', '🌫️ Soft fade only'], ['rise', '⬆️ Rise up from the bottom'], ['drop', '⬇️ Drop down from the top'], ['slide', '➡️ Slide in from the right side'], ['flip', '🃏 Flip (3D tilt)']], 'zoom'], ['uiGlow', 'Glowing, shining button effects', 'bool'], ['glowBoxes', 'Running glow light round every box (ON / OFF)', 'bool'], ['glowC1', 'Glow colour 1', 'color', '#ff3b6b'], ['glowC2', 'Glow colour 2', 'color', '#ffb02e'], ['glowC3', 'Glow colour 3', 'color', '#3ddc84'], ['glowC4', 'Glow colour 4', 'color', '#3fb4ff'], ['glowC5', 'Glow colour 5 (set all 5 the same for a single colour)', 'color', '#a78bfa'], ['glowW', 'Glow line thickness', 'range', [1, 6, 0.5, ' px']], ['glowSpeed', 'Time for one round of the box (smaller = faster)', 'range', [0.6, 20, 0.1, ' s']], ['glowArc', 'Colour length: how much of the border is coloured (the rest stays white)', 'range', [5, 100, 5, ' %']],
       ['-', 'Glow light – choose the sections (tick = glow ON, untick = glow OFF for that section only)'], ['glowSecHero', 'Hero (top big picture): glowing buttons, floating lights', 'bool', '', true],['glowSecFest', 'Offers swipe banner (top of the website)', 'bool', '', true],['glowSecCategories', 'Categories section', 'bool', '', true],['glowSecProducts', 'Products section', 'bool', '', true],['glowSecRw', 'Retail & Wholesale section', 'bool', '', true],['glowSecOffers', 'Offers & Festivals section', 'bool', '', true],['glowSecWhy', 'Why Choose Us section', 'bool', '', true],['glowSecStats', 'Numbers / counters boxes', 'bool', '', true],['glowSecGallery', 'Shop Gallery section', 'bool', '', true],['glowSecAbout', 'About Our Store section', 'bool', '', true],['glowSecReviews', 'Customer Reviews section', 'bool', '', true],['glowSecContact', 'Contact section (boxes, form, buttons)', 'bool', '', true],['glowSecFab', 'Floating WhatsApp button', 'bool', '', true],['glowSecHeader', 'Header / menu', 'bool', '', true],['glowSecFooter', 'Footer', 'bool', '', true], ['-', 'Mouse light (laptop / PC only – the light that follows the mouse)'], ['mouseOn', 'Show the mouse light', 'bool', '', true], ['mouseStyle', 'Effect', 'select', [['soft', 'Soft glow'], ['ring', 'Glowing ring'], ['dot', 'Dot + ring'], ['trail', 'Colour trail (comet)'], ['spark', 'Sparkles']], 'soft'], ['mouseSize', 'Size', 'range', [40, 600, 10, ' px'], 300], ['mouseC1', 'Colour 1', 'color', '#e8c97a'], ['mouseC2', 'Colour 2 (ring edge, trail end, sparkles)', 'color', '#ff9a3c'], ['mouseOpacity', 'Brightness', 'range', [10, 100, 5, ' %'], 100], ['mouseLag', 'Smoothness (bigger = follows slower and silkier)', 'range', [0, 90, 5, ' %'], 35],
       ['-', 'Button colours (all buttons on the website)'], ['uiBtnGlass1', 'Hero / dark buttons (e.g. Contact Us) – colour 1', 'color', '#6b4631'], ['uiBtnGlass2', 'Hero / dark buttons – colour 2', 'color', '#3f2616'], ['uiBtnHover', 'Mouse-over glow colour', 'color', '#c99a2e'], ['uiBtnLine', 'Outline buttons (e.g. Details) – border & text colour', 'color', '#4a2f20'], ['uiBtnLineBg', 'Outline buttons – fill colour', 'color', '#fff8e6'],
       ['-', 'Brand colours (leave as is to keep the current look)'], ['uiColorBrown', 'Main dark colour (header text, buttons, footer)', 'color', '#4a2f20'], ['uiColorBrown2', 'Second dark colour', 'color', '#5c3d2e'], ['uiColorGold', 'Accent colour (gold)', 'color', '#b08a2e'], ['uiColorGold2', 'Light accent colour', 'color', '#e8c97a'], ['uiColorCream', 'Page background colour', 'color', '#faf6ef'],
@@ -1202,8 +1212,9 @@ const views = {
     if (cur === 'hero') formPage(hb, null, null, [{ group: 'site', fields: [['-', 'Hero heading'], ...pairs(['heroTag', 'Small tag above title']), ['heroTitleTa', 'Main hero title – Tamil / தமிழ்', 'area'], ['heroTitleEn', 'Main hero title – English', 'area'], ...pairs(['heroSub', 'Subtitle']), ...pairs(['promo', 'Promotional text']), ...pairs(['storeTagline', 'Store tagline']), ['-', 'Hero buttons'], ...[1, 2, 3].flatMap(n => [[`btn${n}TextTa`, `Button ${n} text – Tamil`], [`btn${n}TextEn`, `Button ${n} text – English`], [`btn${n}Link`, `Button ${n} link`, 'text', '#products  #rw  #contact  #gallery  or https://… or tel:+91…']])] }], '', { slides: true });
     else if (cur === 'sections') formPage(hb, null, null, [{ group: 'site', fields: pairs(['categoriesTitle', 'Category section title'], ['categoriesSub', 'Category section subtitle']) }]);
     else if (cur === 'showcase') {
-      hb.innerHTML = `<div id="fw"></div><div class="card"><h3>Featured products (shown first)</h3><p class="hint">Tick the products you want shown first in the Product Showcase.</p>${C().products.map(p => `<div class="f chk"><input type="checkbox" data-fp="${p.id}" id="f${p.id}" ${p.featured ? 'checked' : ''}><label for="f${p.id}">${esc(p.name)} <small>${esc(p.nameTa || '')}</small></label></div>`).join('')}<button class="btn gold" id="fpSave">💾 Save featured products</button></div>`;
-      formPage($('#fw'), null, null, [{ group: 'site', fields: [...pairs(['productsTitle', 'Product showcase title'], ['productsSub', 'Description']), ['-', 'Products on the home page'], ['productsHomeCount', 'How many products to show on the home page first (0 = show all). The rest open on the “View All Products” page.', 'range', [0, 60, 1, ''], 8]] }]);
+      hb.innerHTML = `<div id="fw"></div><div class="card"><h3>Featured products (shown first)</h3><p class="hint">Tick the products you want shown first in the Product Showcase.</p>${C().products.map(p => `<div class="f chk"><input type="checkbox" data-fp="${p.id}" id="f${p.id}" ${p.featured ? 'checked' : ''}><label for="f${p.id}">${esc(p.name)} <small>${esc(p.nameTa || '')}</small></label></div>`).join('')}<button class="btn gold" id="fpSave">💾 Save featured products</button></div><div class="card"><h3>Show on home page (pick products)</h3><p class="hint">Tick the products to show on the home page. Works when Products › “Which products show on the HOME page?” = only ticked products.</p>${C().products.map(p => `<div class="f chk"><input type="checkbox" data-hp="${p.id}" id="h${p.id}" ${p.onHome ? 'checked' : ''}><label for="h${p.id}">${esc(p.name)} <small>${esc(p.nameTa || '')}</small></label></div>`).join('')}<button class="btn gold" id="hpSave">💾 Save home page products</button></div>`;
+      formPage($('#fw'), null, null, [{ group: 'site', fields: [...pairs(['productsTitle', 'Product showcase title'], ['productsSub', 'Description']), ['-', 'Tamil product names'], ['showProdTa', 'Show Tamil product names on the website (on cards and product pages). Each product also has its own switch in its edit page.', 'bool', '', true], ['-', 'Products on the home page'], ['productsHomeCount', 'How many products to show on the home page first (0 = show all). The rest open on the “View All Products” page.', 'range', [0, 60, 1, ''], 8]] }]);
+      $('#hpSave').onclick = async () => { C().products.forEach(p => p.onHome = $(`[data-hp="${p.id}"]`).checked); await persist(); toast('Saved ✓'); };
       $('#fpSave').onclick = async () => { C().products.forEach(p => p.featured = $(`[data-fp="${p.id}"]`).checked); await persist(); toast('Saved ✓'); };
     }
     else if (cur === 'why') listPage(hb, { lists: [{ key: 'why', title: 'Why Choose Us points', fields: WHY_F, titleFn: it => it.titleEn || 'Point', add: 'Add point', blank: { icon: '⭐' } }, { key: 'stats', title: 'Numbers (animated counters)', fields: STAT_F, titleFn: it => it.en || 'Number', add: 'Add number', blank: {} }, { key: 'strips', title: 'Scrolling highlights strip', fields: STRIP_F, titleFn: it => it.en || 'Highlight', add: 'Add highlight', blank: {} }], extra: [{ group: 'site', fields: pairs(['whyTitle', 'Section title'], ['whySub', 'Section subtitle']) }] });
@@ -1260,6 +1271,7 @@ function galleryPage(c) {
     $$('[data-pick=gal]', c).forEach(inp => inp.onchange = gUpH);
     $('#gcAdd').onclick = () => { sync(); syncCats(); gcats.push({ id: uid('c'), name: 'New category', ta: '' }); draw(); };
     $$('[data-gcdel]', c).forEach(b => b.onclick = () => { sync(); syncCats(); gcats.splice($$('#gcats .item').indexOf(b.closest('.item')), 1); draw(); });
+    $('#gGrid').addEventListener('cx-reorder', e => { sync(); const { from, to } = e.detail; if (from < 0 || from >= items.length) return; const [x] = items.splice(from, 1); items.splice(Math.max(0, Math.min(to, items.length)), 0, x); draw(); });
     $('#gGrid').addEventListener('cx-vurl', e => { const it = e.target.closest('.item'); if (it && items[+it.dataset.i]) items[+it.dataset.i].url = e.detail.url; });
     $('#gGrid').onclick = e => { const it = e.target.closest('.item'); if (!it) return; const i = +it.dataset.i; sync();
       if (e.target.closest('[data-del]')) { if (!confirm('Delete this photo?')) return; items.splice(i, 1); draw(); }
@@ -1270,24 +1282,133 @@ function galleryPage(c) {
   draw();
 }
 
+/* ---------- English -> Tamil (transliteration: the SOUND is written in Tamil letters) ---------- */
+const TL_DICT = {
+  plastic: 'பிளாஸ்டிக்', steel: 'ஸ்டீல்', box: 'பாக்ஸ்', boxes: 'பாக்ஸ்', set: 'செட்', sets: 'செட்', of: 'ஆஃப்', with: 'வித்', and: 'அண்ட்', lid: 'லிட்', lids: 'லிட்', bucket: 'பக்கெட்', basket: 'பாஸ்கெட்', jar: 'ஜார்', jars: 'ஜார்', food: 'ஃபுட்', storage: 'ஸ்டோரேஜ்', container: 'கண்டெய்னர்', containers: 'கண்டெய்னர்', bottle: 'பாட்டில்', bottles: 'பாட்டில்', water: 'வாட்டர்', flask: 'ஃப்ளாஸ்க்', insulated: 'இன்சுலேட்டட்', printed: 'பிரிண்டட்', plain: 'பிளெயின்', colour: 'கலர்', color: 'கலர்', colours: 'கலர்ஸ்', colors: 'கலர்ஸ்', airtight: 'ஏர்டைட்', multi: 'மல்டி', hair: 'ஹேர்', clip: 'கிளிப்', clips: 'கிளிப்ஸ்', fancy: 'ஃபேன்சி', assorted: 'அசார்ட்டட்', photo: 'போட்டோ', frame: 'ஃப்ரேம்', gift: 'கிஃப்ட்', gifts: 'கிஃப்ட்ஸ்', toy: 'டாய்', toys: 'டாய்ஸ்', kitchen: 'கிச்சன்', home: 'ஹோம்', needs: 'நீட்ஸ்', classix: 'கிளாசிக்ஸ்', classic: 'கிளாசிக்', lunch: 'லஞ்ச்', tiffin: 'டிஃபன்', plate: 'பிளேட்', plates: 'பிளேட்ஸ்', bowl: 'பவுல்', bowls: 'பவுல்ஸ்', cup: 'கப்', cups: 'கப்ஸ்', glass: 'கிளாஸ்', glasses: 'கிளாஸ்', spoon: 'ஸ்பூன்', spoons: 'ஸ்பூன்', fork: 'ஃபோர்க்', knife: 'நைஃப்', tray: 'ட்ரே', tub: 'டப்', mug: 'மக்', can: 'கேன்', bag: 'பேக்', bags: 'பேக்ஸ்', chair: 'சேர்', table: 'டேபிள்', stool: 'ஸ்டூல்', rack: 'ராக்', stand: 'ஸ்டாண்ட்', organizer: 'ஆர்கனைசர்', organiser: 'ஆர்கனைசர்', hanger: 'ஹேங்கர்', mat: 'மேட்', brush: 'பிரஷ்', broom: 'ப்ரூம்', mop: 'மாப்', dustbin: 'டஸ்ட்பின்', bin: 'பின்', soap: 'சோப்', pot: 'பாட்', pan: 'பேன்', cooker: 'குக்கர்', kettle: 'கெட்டில்', strainer: 'ஸ்ட்ரெய்னர்', grater: 'கிரேட்டர்', peeler: 'பீலர்', cutter: 'கட்டர்', board: 'போர்டு', roll: 'ரோல்', small: 'ஸ்மால்', medium: 'மீடியம்', large: 'லார்ஜ்', big: 'பிக்', mini: 'மினி', pack: 'பேக்', packs: 'பேக்ஸ்', pcs: 'பீஸ்', pc: 'பீஸ்', piece: 'பீஸ்', pieces: 'பீஸ்', dozen: 'டஜன்', new: 'நியூ', offer: 'ஆஃபர்', stationery: 'ஸ்டேஷனரி', pen: 'பேனா', pencil: 'பென்சில்', notebook: 'நோட்புக்', school: 'ஸ்கூல்', drawer: 'டிராயர்', unbreakable: 'அன்பிரேக்கபிள்', handle: 'ஹேண்டில்', organize: 'ஆர்கனைஸ்', multipurpose: 'மல்டிபர்ப்பஸ்', compartment: 'காம்பார்ட்மென்ட்', tool: 'டூல்', tools: 'டூல்ஸ்', transparent: 'டிரான்ஸ்பரன்ட்', round: 'ரவுண்ட்', square: 'ஸ்கொயர்', rectangle: 'ரெக்டாங்கிள்', double: 'டபுள்', single: 'சிங்கிள்', red: 'ரெட்', blue: 'புளூ', green: 'கிரீன்', yellow: 'எல்லோ', white: 'வைட்', black: 'பிளாக்', pink: 'பிங்க்', brown: 'பிரவுன்', gold: 'கோல்டு', silver: 'சில்வர்', rice: 'ரைஸ்', oil: 'ஆயில்', tea: 'டீ', coffee: 'காபி', milk: 'மில்க்', salt: 'சால்ட்', sugar: 'சுகர்', spice: 'ஸ்பைஸ்', masala: 'மசாலா', idli: 'இட்லி', dosa: 'தோசை', chapati: 'சப்பாத்தி', roti: 'ரொட்டி', pooja: 'பூஜை', puja: 'பூஜை', doll: 'டால்', car: 'கார்', ball: 'பால்', game: 'கேம்', games: 'கேம்ஸ்', kids: 'கிட்ஸ்', baby: 'பேபி', ladies: 'லேடீஸ்', gents: 'ஜென்ட்ஸ்', wall: 'வால்', clock: 'கிளாக்', lamp: 'லேம்ப்', light: 'லைட்', flower: 'ஃப்ளவர்', vase: 'வாஸ்', pot: 'பாட்', decor: 'டெகர்', decoration: 'டெகரேஷன்', home: 'ஹோம்', house: 'ஹவுஸ்', shop: 'ஷாப்', store: 'ஸ்டோர்', sale: 'சேல்', discount: 'டிஸ்கவுண்ட்', festival: 'ஃபெஸ்டிவல்', special: 'ஸ்பெஷல்', combo: 'காம்போ', free: 'ஃப்ரீ', buy: 'பை', get: 'கெட்', off: 'ஆஃப்', day: 'டே', days: 'டேஸ்', wholesale: 'ஹோல்சேல்', retail: 'ரீடெய்ல்', enquire: 'என்கொயரி', now: 'நவ்', view: 'வியூ', details: 'டீட்டெயில்ஸ்', all: 'ஆல்', products: 'ப்ராடக்ட்ஸ்', product: 'ப்ராடக்ட்', categories: 'கேட்டகிரீஸ்', category: 'கேட்டகரி', offers: 'ஆஃபர்ஸ்', gallery: 'கேலரி', about: 'அபௌட்', contact: 'காண்டாக்ட்', us: 'அஸ்', the: 'தி', a: 'அ', in: 'இன்', for: 'ஃபார்', to: 'டு', on: 'ஆன்', my: 'மை', your: 'யுவர்', our: 'அவர்', best: 'பெஸ்ட்', quality: 'குவாலிட்டி', price: 'பிரைஸ்', low: 'லோ', high: 'ஹை', top: 'டாப்', good: 'குட்', easy: 'ஈசி', clean: 'கிளீன்', cleaning: 'கிளீனிங்', cover: 'கவர்', covers: 'கவர்ஸ்', cloth: 'கிளாத்', towel: 'டவல்', napkin: 'நாப்கின்', holder: 'ஹோல்டர்', dispenser: 'டிஸ்பென்சர்', sprayer: 'ஸ்பிரேயர்', spray: 'ஸ்பிரே', ml: 'மி.லி', kg: 'கிலோ', gm: 'கிராம்', gms: 'கிராம்', l: 'லிட்டர்', ltr: 'லிட்டர்', cm: 'செ.மீ', mm: 'மி.மீ', inch: 'இன்ச்', w: 'வாட்', v: 'வோல்ட்',
+  abdul: 'அப்துல்', khader: 'காதர்', kader: 'காதர்', mohamed: 'முகமது', mohammed: 'முகமது', muhammad: 'முகமது', ahmed: 'அகமது', ali: 'அலி', hussain: 'உசேன்', ibrahim: 'இப்ராஹிம்', ismail: 'இஸ்மாயில்', kumar: 'குமார்', raja: 'ராஜா', murugan: 'முருகன்', selvam: 'செல்வம்', ravi: 'ரவி', mani: 'மணி', natham: 'நத்தம்', madurai: 'மதுரை', tamil: 'தமிழ்', nadu: 'நாடு', india: 'இந்தியா'
+};
+/* extra everyday shop words (only added when the word is not already in the list above) */
+{ const X = { order: 'ஆர்டர்', now: 'நவ்', call: 'கால்', visit: 'விசிட்', store: 'ஸ்டோர்', shop: 'ஷாப்', office: 'ஆபிஸ்', for: 'ஃபார்', good: 'குட்', strong: 'ஸ்ட்ராங்', best: 'பெஸ்ட்', new: 'நியூ', offer: 'ஆஃபர்', offers: 'ஆஃபர்ஸ்', price: 'பிரைஸ்', quality: 'குவாலிட்டி', home: 'ஹோம்', kitchen: 'கிச்சன்', gift: 'கிஃப்ட்', gifts: 'கிஃப்ட்ஸ்', toy: 'டாய்', toys: 'டாய்ஸ்', school: 'ஸ்கூல்', bag: 'பேக்', bottle: 'பாட்டில்', cooker: 'குக்கர்', idli: 'இட்லி', frame: 'ஃபிரேம்', photo: 'போட்டோ', big: 'பிக்', small: 'ஸ்மால்', large: 'லார்ஜ்', lunch: 'லஞ்ச்', great: 'கிரேட்', all: 'ஆல்', day: 'டே', free: 'ஃப்ரீ', delivery: 'டெலிவரி', retail: 'ரீடெயில்', wholesale: 'ஹோல்சேல்', details: 'டீடெய்ல்ஸ்', view: 'வியூ', more: 'மோர்', contact: 'காண்டாக்ட்', us: 'அஸ்', whatsapp: 'வாட்ஸ்அப்', enquire: 'என்கொயர்', enquiry: 'என்கொயரி', stock: 'ஸ்டாக்', available: 'அவைலபிள்', product: 'ப்ராடக்ட்', products: 'ப்ராடக்ட்ஸ்', about: 'அபௌட்', reviews: 'ரிவியூஸ்', gallery: 'கேலரி', welcome: 'வெல்கம்', the: 'தி', your: 'யுவர்', our: 'அவர்', you: 'யூ', are: 'ஆர்', from: 'ஃப்ரம்', to: 'டு', in: 'இன்', at: 'அட்', on: 'ஆன்', a: 'ஏ', office_: '' }; for (const w in X) if (X[w] && !(w in TL_DICT)) TL_DICT[w] = X[w]; }
+const TL_CONS = [['tch', 'ச்ச'], ['sch', 'ஸ்க'], ['sh', 'ஷ'], ['ch', 'ச'], ['th', 'த'], ['ph', 'ஃப'], ['kh', 'க'], ['gh', 'க'], ['ck', 'க'], ['ng', 'ங'], ['qu', 'க்வ'], ['wh', 'வ'], ['dg', 'ஜ'], ['b', 'ப'], ['c', 'க'], ['d', 'ட'], ['f', 'ஃப'], ['g', 'க'], ['h', 'ஹ'], ['j', 'ஜ'], ['k', 'க'], ['l', 'ல'], ['m', 'ம'], ['n', 'ன'], ['p', 'ப'], ['q', 'க'], ['r', 'ர'], ['s', 'ஸ'], ['t', 'ட'], ['v', 'வ'], ['w', 'வ'], ['x', 'க்ஸ'], ['z', 'ஜ'], ['y', 'ய']];
+const TL_VOW = [['eau', 'ோ', 'ஓ'], ['ee', 'ீ', 'ஈ'], ['oo', 'ூ', 'ஊ'], ['ea', 'ீ', 'ஈ'], ['ai', 'ே', 'ஏ'], ['ay', 'ே', 'ஏ'], ['ey', 'ே', 'ஏ'], ['ou', 'ௌ', 'ஔ'], ['ow', 'ௌ', 'ஔ'], ['oa', 'ோ', 'ஓ'], ['au', 'ா', 'ஆ'], ['aw', 'ா', 'ஆ'], ['ie', 'ீ', 'ஈ'], ['ue', 'ூ', 'ஊ'], ['oi', 'ொய்', 'ஒய்'], ['a', 'ா', 'அ'], ['e', 'ெ', 'எ'], ['i', 'ி', 'இ'], ['o', 'ொ', 'ஒ'], ['u', 'ு', 'உ']];
+function trRule(w) {
+  w = w.replace(/([b-df-hj-np-tv-z])\1+/g, '$1');                         /* double letters count once */
+  if (/[b-df-hj-np-tv-z]e$/.test(w) && /[aeiou]/.test(w.slice(0, -1))) w = w.slice(0, -1);   /* silent final e */
+  let out = '', i = 0, first = true;
+  const isV = ch => 'aeiou'.includes(ch);
+  while (i < w.length) {
+    const rest = w.slice(i);
+    /* a vowel on its own (word start, or after another vowel) */
+    const vm = TL_VOW.find(v => rest.startsWith(v[0]));
+    if (vm && (i === 0 || isV(w[i - 1]))) { out += vm[2]; i += vm[0].length; first = false; continue; }
+    /* y at the very end after a consonant sounds like ி */
+    if (rest === 'y' && i > 0) { out += 'ி'; i++; continue; }
+    const cm = TL_CONS.find(c => rest.startsWith(c[0]));
+    if (!cm) { out += w[i]; i++; continue; }
+    let base = cm[1], k = cm[0];
+    if (k === 'c' && /^c[eiy]/.test(rest)) base = 'ஸ';
+    if (k === 'g' && /^g[ei]/.test(rest) && i + 2 >= w.length) base = 'ஜ';
+    i += k.length;
+    const after = w.slice(i); const vv = TL_VOW.find(v => after.startsWith(v[0]));
+    if (vv && !(vv[0] === 'y')) { /* consonant + vowel */
+      let sign = vv[1];
+      if (vv[0] === 'a' && !first) sign = '';                              /* later "a" is the short inherent sound */
+      if (vv[0] === 'a' && first && /^a$/.test(after) === false && after.length === 1) sign = 'ா';
+      out += base + sign; i += vv[0].length; first = false;
+    } else { out += base + '்'; }                                          /* consonant alone -> pulli */
+  }
+  return out;
+}
+function trWord(w) {
+  const lw = w.toLowerCase().replace(/'s$/, '');
+  if (TL_DICT[lw]) return TL_DICT[lw];
+  if (/\d/.test(w)) return w;
+  return trRule(lw);
+}
+const trSound = t => String(t || '').replace(/[A-Za-z][A-Za-z0-9']*/g, m => trWord(m));
+/* real English -> Tamil translation (offline dictionary + grammar); words it does not know are written in Tamil letters */
+function trText(t) { try { return window.taTranslate ? window.taTranslate(t, trSound) : trSound(t); } catch { return trSound(t); } }
+
+
+/* auto Tamil – works in EVERY Tamil box of the admin (product name + description, categories, menu, banners, offers, section titles, texts, lists ...).
+   Type the English text and the Tamil box next to it fills itself (sound written in Tamil letters).
+   If you type or change the Tamil yourself it is never overwritten – only the "↻ Tamil" button does that. */
+(function () {
+  const isTxt = el => el && ((el.tagName === 'INPUT' && (el.type === 'text' || el.type === 'search' || !el.type)) || el.tagName === 'TEXTAREA');
+  const keyOf = el => el.dataset.k || (el.dataset.pn ? 'pn:' + el.dataset.pn : '') || (el.hasAttribute('data-en') ? 'lbl:en' : el.hasAttribute('data-ta') ? 'lbl:ta' : '');
+  /* the Tamil box that belongs to an English box (null when there is none) */
+  function taOf(t) {
+    const k = t.dataset.k, pn = t.dataset.pn; let cands = [];
+    if (t.hasAttribute('data-en')) cands = [['data-ta', '']];
+    else if (pn) { if (pn !== 'en') return null; cands = [['data-pn', 'ta']]; }
+    else if (k) {
+      if (/Ta$/.test(k) || k === 'ta') return null;
+      if (k === 'en') cands = [['data-k', 'ta']];
+      else if (/En$/.test(k)) cands = [['data-k', k.slice(0, -2) + 'Ta']];
+      else cands = [['data-k', k + 'Ta'], ['data-k', 'ta']];
+    } else return null;
+    let box = t.parentElement;
+    while (box && box !== document.body) {
+      for (const [at, v] of cands) { const tg = box.querySelector(v === '' ? `[${at}]` : `[${at}="${v}"]`); if (tg && tg !== t && isTxt(tg)) return tg; }
+      /* stop at an item / form so we never jump into a neighbouring item */
+      if (box.matches('.item, .prow, .card, #pf, .grid2, form, [data-plist]')) { /* look one level up only if this level had nothing */ if (!box.matches('.grid2')) break; }
+      box = box.parentElement;
+    }
+    return null;
+  }
+  const tr = (el, txt, fn = trText) => el.tagName === 'TEXTAREA' ? String(txt || '').split('\n').map(x => fn(x)).join('\n') : fn(txt);
+  document.addEventListener('input', e => {
+    const t = e.target; if (!isTxt(t) || !keyOf(t)) return;
+    const k = t.dataset.k;
+    if (k === 'ta' || /Ta$/.test(k || '') || t.dataset.pn === 'ta' || t.hasAttribute('data-ta')) { if (e.isTrusted) t.dataset.auto = '0'; return; }
+    const tg = taOf(t); if (!tg) return;
+    const prevEn = t.dataset.lastEn !== undefined ? t.dataset.lastEn : t.defaultValue;
+    const wasAuto = tg.dataset.auto === '1' || !tg.value.trim() || (tg.dataset.auto === undefined && tg.value === tr(tg, prevEn));
+    t.dataset.lastEn = t.value;
+    if (!wasAuto) return;
+    tg.value = tr(tg, t.value); tg.dataset.auto = '1';
+  });
+  /* a small "↻ Tamil" button under every Tamil box that has an English box */
+  function decorate(root) {
+    (root || document).querySelectorAll('input[data-k],textarea[data-k],input[data-pn],input[data-en]').forEach(en => {
+      if (en.dataset.trBtn || !isTxt(en)) return;
+      const tg = taOf(en); en.dataset.trBtn = '1'; if (!tg || tg.dataset.trBtn === '2') return;
+      tg.dataset.trBtn = '2';
+      /* two buttons under every Tamil box:  1) ஒலிபெயர்ப்பு = only the SOUND in Tamil letters   2) மொழிபெயர்ப்பு = the MEANING in Tamil */
+      const row = document.createElement('div'); row.className = 'tr-row'; row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:6px';
+      const mk = (label, fn, hint) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn out sm tr-btn'; b.textContent = label; b.title = hint; b.style.cssText = 'font-size:12px;min-height:34px;padding:4px 12px';
+        b.onclick = () => { if (!en.value.trim()) { toast('Type the English text first'); return; } tg.value = tr(tg, en.value, fn); tg.dataset.auto = '1'; en.dataset.lastEn = en.value; tg.dispatchEvent(new Event('input', { bubbles: false })); tg.dispatchEvent(new Event('change', { bubbles: true })); }; return b; };
+      row.appendChild(mk('🔊 ஒலிபெயர்ப்பு (Transliterate)', trSound, 'Only the sound is written in Tamil letters: Basket → பாஸ்கெட்'));
+      row.appendChild(mk('🌐 மொழிபெயர்ப்பு (Translate)', trText, 'The meaning is translated into Tamil: Basket → கூடை'));
+      tg.insertAdjacentElement('afterend', row);
+    });
+  }
+  let raf = 0; const run = () => { raf = 0; try { decorate(document); } catch { /* ignore */ } };
+  new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(run); }).observe(document.documentElement, { childList: true, subtree: true });
+  run();
+})();
+
 /* product form */
 function productForm(c, id) {
   const p = id ? C().products.find(x => x.id === id) : { retail: true, wholesale: true, visible: true, inStock: true, featured: false, images: [] };
   p.inStock = p.inStock !== false; let imgs = [...(p.images || [])];
-  const F = [['name', 'Product name (English)'], ['nameTa', 'Product name (Tamil / தமிழ்)'], ['category', 'Category', 'select', C().categories.map(x => [x.id, x.name])], ['subtitle', 'Short line (shown on card)'], ['description', 'Description (English)', 'area'], ['descriptionTa', 'Description (Tamil)', 'area'], ['price', 'Price ₹ (optional)', 'num', 'Leave empty to show “Ask for price”'], ['mrp', 'MRP ₹ (optional)', 'num'], ['unit', 'Unit (e.g. Each, Set, Dozen)'], ['badge', 'Offer badge (e.g. 10% OFF, NEW)'], ['inStock', 'In stock (switch off to show “Out of stock”)', 'bool'], ...(C().site.showAvail === true ? [['retail', 'Available in retail', 'bool'], ['wholesale', 'Available in wholesale', 'bool'], ['wholesaleNote', 'Wholesale note (e.g. Min 12 pieces)']] : []), ['featured', 'Show first on website', 'bool'], ['visible', 'Show on website', 'bool']];
-  c.innerHTML = head(id ? 'Edit product' : 'Add product', '') + `<div class="card"><div class="grid2" id="pf">${form(F, p, 'p')}</div><div class="f"><label>Photos (add as many as you like, first one is the main photo)</label><div class="pimgs" id="pimgs"></div><div style="margin-top:8px">${picker('prod', true, true)}</div></div><div class="err" id="perr"></div></div>
+  const F = [['name', 'Product name (English)'], ['nameTa', 'Product name (Tamil / தமிழ்) – fills itself from the English name; you can edit it'], ['showTa', 'Show the Tamil name for THIS product on the website (switch off to hide it)', 'bool', '', true], ['rating', 'Star rating shown on the website (0 – 5, e.g. 4.5 – leave empty to hide the stars)', 'num'], ['category', 'Category', 'select', C().categories.map(x => [x.id, x.name])], ['subtitle', 'Short line (shown on card)'], ['description', 'Description (English)', 'area'], ['descriptionTa', 'Description (Tamil)', 'area'], ['price', 'Price ₹ (optional)', 'num', 'Leave empty to show “Ask for price”'], ['mrp', 'MRP ₹ (optional)', 'num'], ['unit', 'Unit (e.g. Each, Set, Dozen)'], ['badge', 'Offer badge (e.g. 10% OFF, NEW)'], ['inStock', 'In stock (switch off to show “Out of stock”)', 'bool'], ...(C().site.showAvail === true ? [['retail', 'Available in retail', 'bool'], ['wholesale', 'Available in wholesale', 'bool'], ['wholesaleNote', 'Wholesale note (e.g. Min 12 pieces)']] : []), ['featured', 'Show first on website (used when Product order = “2. Only the products I tick…”)', 'bool'], ['onHome', 'Show on home page (used when “Which products show on the HOME page?” = only ticked products)', 'bool'], ['visible', 'Show on website', 'bool']];
+  c.innerHTML = head(id ? 'Edit product' : 'Add product', '') + `<div class="card"><div class="grid2" id="pf">${form(F, p, 'p')}</div><div class="f"><label>Photos (add as many as you like, first one is the main photo) <small style="font-weight:400;color:var(--muted)">– long-press a photo to drag it or make it main</small></label><div class="pimgs" id="pimgs"></div><div style="margin-top:8px">${picker('prod', true, true)}</div></div><div class="err" id="perr"></div></div>
   <div class="savebar"><button class="btn gold" id="pSave">💾 Save product</button><button class="btn out" id="pBack">Back</button></div>`;
   wide($('#pf'));
+  { const nta = $('[data-k=nameTa]', $('#pf')), nen = $('[data-k=name]', $('#pf')); if (nta && nen) nta.dataset.auto = !nta.value.trim() || nta.value === trText(nen.value) ? '1' : '0'; }
   const draw = () => { $('#pimgs').innerHTML = imgs.map((u, i) => `<div class="pi ${i ? '' : 'main'}" ${css(u)}>${i ? '' : '<i>Main</i>'}<button data-x="${i}">✕</button></div>`).join(''); $$('[data-x]').forEach(b => b.onclick = () => { imgs.splice(+b.dataset.x, 1); draw(); }); }; draw();
   const pAddH = async e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; const rs = await uploadMany(fs, false, true); rs.forEach((r, i) => { if (r.url) imgs.push(r.url); else toast(fs[i].name + ': ' + r.error.message, true); }); draw(); };
   $$('[data-pick=prod]').forEach(inp => inp.onchange = pAddH);
+  $('#pimgs').addEventListener('cx-reorder', e => { const { from, to } = e.detail; if (from < 0 || from >= imgs.length) return; const [x] = imgs.splice(from, 1); imgs.splice(Math.max(0, Math.min(to, imgs.length)), 0, x); draw(); });
   $('#pimgs').addEventListener('cx-vurl', e => { const i = [...$('#pimgs').children].indexOf(e.target.closest('.pi')); if (i >= 0) imgs[i] = e.detail.url; });
-  $('#pBack').onclick = () => { delete sub.editP; render(); };
+  $('#pBack').onclick = () => leaveEditor();
   $('#pSave').onclick = async () => {
     const b = read($('#pf'), F); if (!b.name.trim()) { $('#perr').textContent = 'Product name is required'; return; }
-    const o = { ...(id ? p : { id: uid('p'), createdAt: Date.now() }), ...b, name: b.name.trim(), images: imgs, price: b.price, mrp: b.mrp };
+    const rt = b.rating === '' || b.rating == null ? '' : Math.round(Math.min(5, Math.max(0, Number(b.rating) || 0)) * 10) / 10;
+    const o = { ...(id ? p : { id: uid('p'), createdAt: Date.now() }), ...b, name: b.name.trim(), images: imgs, price: b.price, mrp: b.mrp, rating: rt === 0 ? '' : rt };
     if (id) C().products = C().products.map(x => x.id === id ? o : x); else C().products.unshift(o);
-    await persist(); toast('Product saved ✓'); delete sub.editP; render();
+    await persist(); toast('Product saved ✓'); leaveEditor();
   };
 }
 
@@ -1332,7 +1453,7 @@ async function logout() { try { await api('/logout', { method: 'POST', body: {} 
 async function idleCheck() { if (!authed || Date.now() - lastAct <= idleMs) return; try { await api('/logout', { method: 'POST', body: {} }); } catch { /* ignore */ } authed = false; C0 = null; document.body.classList.remove('noscroll'); showLogin('You were signed out because the admin panel was inactive. Please sign in again.'); }
 setInterval(idleCheck, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
 function showLogin(msg, ok) {
-  $('#app').innerHTML = `<div class="login"><form id="lf" autocomplete="on"><h1>Classix Home Needs</h1><p>Admin Dashboard – sign in</p>
+  $('#app').innerHTML = `<div class="login"><form id="lf" autocomplete="on"><img class="alogo" src="${esc(((document.getElementById('admwrap') || {}).dataset || {}).logo || DEFAULT_LOGO)}" alt="Classix Home Needs"><h1>Classix Home Needs</h1><p>Admin Dashboard – sign in</p>
     <div class="f"><label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="60"></div>
     <div class="f" style="margin-bottom:4px"><label for="lp">Password</label>${pw('lp', 'current-password', 'maxlength="200"')}</div>
     <div class="${ok ? 'okmsg' : 'err'}" id="le" role="alert">${esc(msg || '')}</div><button class="btn gold" style="width:100%" type="submit">Sign in</button></form></div>`;
@@ -1371,4 +1492,28 @@ document.addEventListener('wheel', e => { const t = e.target; if (t && t.matches
     clearTimeout(tm); tm = setTimeout(off, 8000);
   }, true);
   document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[type=range]')) { clearTimeout(tm); tm = setTimeout(off, 8000); } });
+})();
+
+/* ---------- Admin only: in every form the ENGLISH box comes first, the Tamil box second ---------- */
+(() => {
+  const enKeys = k => k === 'ta' ? ['en'] : /Ta$/.test(k) ? [k.slice(0, -2) + 'En', k.slice(0, -2)] : null;
+  let busy = false, raf = 0;
+  const fix = () => {
+    if (busy) return; busy = true;
+    try {
+      document.querySelectorAll('#content [data-k],.pick-box [data-k],.modal [data-k]').forEach(n => {
+        const k = n.getAttribute('data-k'), c = enKeys(k || ''); if (!c) return;
+        const w = n.closest('.f'); if (!w || !w.parentNode) return;
+        for (const e of c) {
+          const m = [...w.parentNode.children].find(x => x !== w && x.matches('.f') && x.querySelector(':scope > [data-k="' + e + '"]'));
+          if (!m) continue;
+          if (m.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_PRECEDING) m.parentNode.insertBefore(w, m.nextSibling);
+          break;
+        }
+      });
+    } catch (e) { /* ignore */ }
+    busy = false;
+  };
+  new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fix); }).observe(document.body, { childList: true, subtree: true });
+  fix();
 })();

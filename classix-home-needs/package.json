@@ -1,6 +1,6 @@
 {
   "name": "classix-home-needs",
-  "version": "2.4",
+  "version": "2.5",
   "description": "Classix Home Needs website – customer site and separate admin panel with shared live content",
   "private": true,
   "main": "server.js",
