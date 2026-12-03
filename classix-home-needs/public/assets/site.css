@@ -2259,37 +2259,243 @@ html[data-glow=on] .pdp-cta .btn.wa{animation:none}
 @media(pointer:coarse){.card{transform:none!important}}
 
 /* ===== v2.5.3 ===== */
+/* 1. every sub-page / pop-up opens AND closes softly, the same way the offer pages do */
+:root{--pg-ease:cubic-bezier(.32,.72,0,1)}
+#pModal{transition:visibility 0s linear .5s}
+#pModal.open{transition-delay:0s}
+#pModal .box{transform:translate3d(100%,0,0);opacity:1;box-shadow:-18px 0 40px rgba(20,10,0,.28);transition:transform .5s var(--pg-ease);will-change:transform}
+#pModal.open .box{transform:none}
+#pModal #pBody>*{opacity:0;transform:translate3d(0,14px,0)}
+#pModal.open #pBody>*{opacity:1;transform:none;transition:opacity .5s ease .16s,transform .55s var(--pg-ease) .16s}
+.modal:not(#pModal){transition:visibility 0s linear .5s}
+.modal:not(#pModal).open{transition-delay:0s}
+.modal:not(#pModal) .bg{transition:opacity .45s ease}
+.modal:not(#pModal) .box{transform:translate3d(0,36px,0) scale(.97);opacity:0;transition:transform .5s var(--pg-ease),opacity .4s ease}
+.modal:not(#pModal).open .box{transform:none;opacity:1}
+.opage{transition:transform .5s var(--pg-ease),visibility 0s linear .5s}
+.opage.open{transition:transform .5s var(--pg-ease),visibility 0s}
+@media(prefers-reduced-motion:reduce){#pModal .box,.modal .box,.opage{transition-duration:.01ms!important}}
+
+/* 3. buttons: neat medium size everywhere (admin > Display & Sizes still overrides these) */
+.btn:not(.sm){min-height:44px;padding:5px 16px;font-size:13.5px;gap:7px}
+.btn.big{min-height:46px;padding:5px 18px;font-size:13.5px}
+.btn.sm{min-height:38px;padding:4px 14px;font-size:13px}
+.btn .t .ta,.btn .ta,.btn .lbl .ta{font-size:13px!important;line-height:1.4!important;padding-block:0!important}
+.btn .t .en,.btn .en,.btn .lbl .en{font-size:11.5px!important;line-height:1.25!important}
+.btn.big .t{gap:6px!important}
+.btn svg{width:18px;height:18px}
+.rv-write{min-height:44px!important;padding:6px 16px!important;font-size:13px!important}
+.opage .op-closebtn{min-height:44px;padding:5px 16px;display:inline-flex;flex-direction:row;gap:8px;align-items:center;justify-content:center}
+.opage .op-closebtn .t{display:flex;flex-direction:column;align-items:center}
+.opage .op-in .btn,.opage .op-in .btn.big{min-height:44px}
+.exit-btns .btn{min-height:42px}
+/* narrow (half-width) buttons: a little tighter so the label stays on two lines */
+.btn:not(.sm):not(.big){padding-inline:12px}
+.btn.big{padding-inline:14px}
+.btn .t .ta,.btn .ta,.btn .lbl .ta{font-size:12.5px!important}
+.rv-write{padding:5px 10px!important;font-size:12.5px!important;white-space:normal;line-height:1.3!important;width:auto;max-width:100%}
+.opage .op-closebtn,.opage .op-closebtn.btn{flex-direction:row!important;min-height:44px!important;height:auto!important;padding:5px 16px!important}
+.opage .op-closebtn .t{flex-direction:column!important}
+
+/* ===== v2.5.4 ===== */
+/* sub-pages (product, review, offers, lists) zoom softly from the CENTRE and zoom back when closed */
+:root{--zoom-ease:cubic-bezier(.22,1,.36,1)}
+#pModal .box,#rvModal .box{transform:scale(.9);opacity:0;transform-origin:50% 50%;box-shadow:none;transition:transform .45s var(--zoom-ease),opacity .35s ease;will-change:transform,opacity}
+#pModal.open .box,#rvModal.open .box{transform:none;opacity:1}
+#pModal,#rvModal{transition:visibility 0s linear .45s}
+#pModal.open,#rvModal.open{transition-delay:0s}
+#pModal #pBody>*{transform:none}
+.opage,.opage.lpage{transform:scale(.92);opacity:0;transform-origin:50% 50%;box-shadow:none;transition:transform .45s var(--zoom-ease),opacity .35s ease,visibility 0s linear .45s}
+.opage.open,.opage.lpage.open{transform:none;opacity:1;transition:transform .45s var(--zoom-ease),opacity .35s ease,visibility 0s}
+.opage .op-in>*{opacity:1;transform:none}
+.opage.open .op-in>*{transition:none}
+/* review form = full sub-page (not a small pop-up) */
+#rvModal{padding:0;place-items:stretch;z-index:575}
+#rvModal .bg{display:none}
+#rvModal .box{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:#fffaf0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#rvModal #rvBody{max-width:560px;margin:0 auto;padding:72px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+#rvModal .x{position:fixed;top:14px;right:14px;width:46px;height:46px;background:#fff1cf;border:1.5px solid #e6d3a3;z-index:5}
+/* Write a review: bigger and eye-catching */
+.rv-write{min-height:52px!important;padding:8px 26px!important;font-size:15px!important;font-weight:800!important;background:linear-gradient(135deg,#f6c453,#c8902e)!important;color:#3b2414!important;border:2px solid #fff3c8!important;box-shadow:0 10px 24px rgba(200,144,46,.45)!important;animation:rvPulse 2.4s ease-in-out infinite!important}
+.rv-write i{font-style:normal;font-size:1.25em;margin-right:4px}
+@keyframes rvPulse{0%,100%{box-shadow:0 10px 24px rgba(200,144,46,.45),0 0 0 0 rgba(246,196,83,.55)}50%{box-shadow:0 10px 24px rgba(200,144,46,.45),0 0 0 10px rgba(246,196,83,0)}}
+@media(prefers-reduced-motion:reduce){.rv-write{animation:none!important}}
+/* WhatsApp group button: small and neat */
+.wag-btn,.wag-btn{min-height:42px!important;padding:8px 18px!important;font-size:13px!important;gap:8px!important;width:auto!important;max-width:100%}
+.wag-btn svg{width:18px;height:18px}
+.wag-btn .ta{font-size:13px;line-height:1.4}.wag-btn .en{font-size:11px}
+.wag-in{padding:18px 16px;gap:14px}
+/* first-page (hero) and other half-width buttons: even smaller text so labels stay on 2 lines */
+.btn:not(.sm):not(.big){padding-inline:8px}
+.btn .t .ta,.btn .ta,.btn .lbl .ta{font-size:12px!important}
+.btn .t .en,.btn .en,.btn .lbl .en{font-size:10.5px!important}
+.btn .t,.btn .lbl{text-wrap:balance}
+.rv-write{min-width:210px;white-space:nowrap!important;line-height:1.25!important}
+.rv-write .t{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#rvModal .x{color:#3b2414!important}
+#rvModal .x::before,#rvModal .x::after{background:#3b2414!important}
+
+/* ===================== v2.5.5 ===================== */
+/* 1a. "Write a review" button – same place & shape, now bright and colourful */
+.rv-act .btn.rv-write,.btn.rv-write{position:relative;overflow:hidden;isolation:isolate;min-height:56px!important;min-width:230px;padding:8px 26px!important;border-radius:99px!important;
+  background:linear-gradient(120deg,#ff8a00,#ff3d6e 35%,#c92bd8 65%,#5b5bff,#ff8a00) 0 50%/300% 100%!important;color:#fff!important;border:2.5px solid rgba(255,255,255,.85)!important;
+  box-shadow:0 12px 28px rgba(201,43,216,.38),0 4px 10px rgba(255,61,110,.3),inset 0 1px 0 rgba(255,255,255,.45)!important;
+  animation:rvGrad 6s linear infinite,rvGlow 2.4s ease-in-out infinite!important;text-shadow:0 1px 2px rgba(80,0,60,.35)}
+.btn.rv-write .t,.btn.rv-write .ta,.btn.rv-write .en{color:#fff!important}
+.btn.rv-write .t{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.btn.rv-write .ta{font-size:14px!important;font-weight:800}
+.btn.rv-write .en{font-size:12.5px!important;font-weight:800;opacity:.95}
+.btn.rv-write i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;margin:0 2px 0 -8px;border-radius:50%;background:#fff;color:#ff8a00!important;font-size:18px!important;box-shadow:0 3px 8px rgba(0,0,0,.18);animation:rvStarSpin 3s ease-in-out infinite!important;text-shadow:none}
+.btn.rv-write::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:rvshine 3.2s ease-in-out infinite!important}
+.btn.rv-write:hover{filter:brightness(1.06) saturate(1.1)}
+@keyframes rvGrad{to{background-position:300% 50%}}
+@keyframes rvGlow{0%,100%{box-shadow:0 12px 28px rgba(201,43,216,.38),0 0 0 0 rgba(255,61,110,.45)}50%{box-shadow:0 12px 28px rgba(201,43,216,.38),0 0 0 12px rgba(255,61,110,0)}}
+@keyframes rvStarSpin{0%,70%,100%{transform:rotate(0) scale(1)}80%{transform:rotate(-20deg) scale(1.2)}90%{transform:rotate(15deg) scale(1.1)}}
+@keyframes rvshine{0%{left:-60%}60%,100%{left:130%}}
+
+/* 1b. review form – colourful, neat, smaller heading, big animated stars + emoji */
+#rvModal .box{background:radial-gradient(120% 60% at 0 0,#ffe7d1 0,transparent 60%),radial-gradient(120% 60% at 100% 100%,#f3e1ff 0,transparent 60%),#fffaf3}
+.formcard.rvf2{position:relative;padding:0 0 18px;border:0;border-radius:26px;background:#fff;overflow:hidden;box-shadow:0 18px 44px rgba(150,60,120,.16),0 0 0 1.5px #f6dcc8}
+.rvf2 .rvf-top{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 6px;padding:18px 18px 20px;background:linear-gradient(120deg,#ff8a00,#ff3d6e 45%,#c92bd8 80%,#5b5bff);color:#fff;overflow:hidden}
+.rvf2 .rvf-top h3{display:flex;flex-direction:column;gap:2px;margin:0;line-height:1.3;color:#fff}
+.rvf2 .rvf-top h3 .ta{font-size:18px!important;font-weight:800;color:#fff!important;line-height:1.5}
+.rvf2 .rvf-top h3 .en{font-size:13px!important;font-weight:700;color:#fff3c8!important;letter-spacing:.02em}
+.rvf2 .rvf-ic{flex:none;width:44px;height:44px;font-size:24px;background:#fff;color:#ff8a00;box-shadow:0 6px 16px rgba(0,0,0,.18);animation:rvStarSpin 3s ease-in-out infinite}
+.rvf-conf{position:absolute;inset:0;pointer-events:none}
+.rvf-conf i{position:absolute;width:8px;height:8px;border-radius:2px;background:#fff;opacity:.5;animation:rvConf 4s ease-in-out infinite}
+.rvf-conf i:nth-child(1){left:62%;top:18%;background:#fff3a0}.rvf-conf i:nth-child(2){left:78%;top:60%;animation-delay:.6s;border-radius:50%}.rvf-conf i:nth-child(3){left:90%;top:22%;animation-delay:1.2s;background:#c8f7ff}.rvf-conf i:nth-child(4){left:70%;top:78%;animation-delay:1.8s;background:#ffd1e8;border-radius:50%}.rvf-conf i:nth-child(5){left:84%;top:42%;animation-delay:2.4s}.rvf-conf i:nth-child(6){left:55%;top:70%;animation-delay:3s;background:#fff3a0;border-radius:50%}
+@keyframes rvConf{0%,100%{transform:translateY(0) rotate(0);opacity:.25}50%{transform:translateY(-8px) rotate(90deg);opacity:.8}}
+.rvf2 #rvForm{padding:0 18px}
+.rvf2 .rvl{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:16px 0 8px;font-weight:800;color:#5a2d0c}
+.rvf2 .rvl em{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#fff1dc,#ffe0ec);font-size:15px}
+.rvf2 .rvl .ta{font-size:15px}.rvf2 .rvl .en{font-size:12.5px;color:#b0602e;font-weight:700}
+.rvf2 #rvForm input:not(.rv-hp),.rvf2 #rvForm textarea{border:2px solid #f1dcc6;border-radius:16px;background:linear-gradient(#fffdf9,#fffdf9) padding-box;padding:13px 15px;font-size:16px}
+.rvf2 #rvForm input:not(.rv-hp):focus,.rvf2 #rvForm textarea:focus{border-color:#ff3d6e;box-shadow:0 0 0 4px rgba(255,61,110,.15);background:#fff}
+.rv-rate{position:relative;padding:14px 6px 12px;border-radius:20px;background:linear-gradient(135deg,#fff7e6,#fff0f6 55%,#f5efff);border:1.5px dashed #f2c9a8;text-align:center}
+.rv-face{font-size:46px;line-height:1.1;height:54px;display:grid;place-items:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.12))}
+.rv-face.pop{animation:rvFace .55s cubic-bezier(.3,1.7,.5,1)}
+@keyframes rvFace{0%{transform:scale(.3) rotate(-25deg);opacity:0}60%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:none}}
+.rvf2 .rv-pick{display:flex;justify-content:center;gap:2px;margin:6px 0 2px}
+.rvf2 .rv-pick button{position:relative;flex:1 1 0;max-width:72px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s}
+.rvf2 .rv-pick button:hover{transform:translateY(-3px)}
+.rvf2 .rv-pick .st{display:block;font-size:clamp(46px,13vw,60px);line-height:1;color:#eadfca;-webkit-text-stroke:1.5px #dccaa6;transition:color .2s,text-shadow .2s}
+.rvf2 .rv-pick button.on .st{color:#ffc107;-webkit-text-stroke:1.5px #f59e0b;text-shadow:0 4px 14px rgba(255,170,0,.55);animation:rvStarPop .55s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc((var(--n) - 1) * 70ms)}
+.rvf2 .rv-pick[data-val="1"] button.on .st{color:#ff7043;-webkit-text-stroke-color:#e64a19}
+.rvf2 .rv-pick[data-val="2"] button.on .st{color:#ffa726;-webkit-text-stroke-color:#f57c00}
+.rvf2 .rv-pick button em{font-style:normal;font-size:20px;line-height:1;opacity:.35;filter:grayscale(1);transform:scale(.85);transition:opacity .25s,filter .25s,transform .3s cubic-bezier(.3,1.7,.5,1)}
+.rvf2 .rv-pick button.on em{opacity:.9;filter:none}
+.rvf2 .rv-pick button.cur em{opacity:1;transform:scale(1.35) translateY(2px)}
+@keyframes rvStarPop{0%{transform:scale(.4) rotate(-30deg)}55%{transform:scale(1.3) rotate(12deg)}100%{transform:none}}
+.rv-spark{position:absolute;left:50%;top:32%;width:8px;height:8px;margin:-4px;border-radius:50%;pointer-events:none;animation:rvSpark .7s ease-out forwards}
+.rv-spark:nth-child(3n){border-radius:2px;width:6px;height:10px}
+@keyframes rvSpark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2) rotate(200deg);opacity:0}}
+.rvf2 .rv-word{min-height:24px;margin-top:4px;font-weight:800;color:#a3361a}
+.rvf2 .rv-word .ta{font-size:15px}.rvf2 .rv-word .en{font-size:12.5px;color:#b0602e}
+.rvf2 .rv-cnt{margin-top:8px}
+.rvf2 .rv-bar i{background:linear-gradient(90deg,#ff8a00,#ff3d6e,#c92bd8)}
+.rvf2 .rv-send{min-height:56px;border-radius:99px;margin-top:10px;background:linear-gradient(120deg,#ff8a00,#ff3d6e 45%,#c92bd8 80%,#5b5bff)!important;box-shadow:0 12px 26px rgba(201,43,216,.35)!important;font-size:16px}
+.rv-ok .rv-tick{background:linear-gradient(135deg,#1fa85a,#12c2a0);animation:rvFace .6s cubic-bezier(.3,1.7,.5,1)}
+@media(prefers-reduced-motion:reduce){.btn.rv-write,.btn.rv-write i,.btn.rv-write::after,.rvf2 .rvf-ic,.rvf-conf i,.rv-face.pop,.rvf2 .rv-pick button.on .st{animation:none!important}}
+
+/* 2. review card: name + date first, then stars, then the review */
+.tc .rv-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.tc .rv-head .au{min-width:0}
+.tc .rv-head .au b{display:block;color:var(--brown);font-size:1.05rem;line-height:1.3;overflow-wrap:anywhere}
+.tc .rv-head .au small{display:block;margin-top:2px;color:#8a7a64;font-size:.82rem}
+.rv-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 18px/1 var(--font-en-head,inherit);color:#fff;background:linear-gradient(135deg,hsl(var(--h,30) 80% 55%),hsl(calc(var(--h,30) + 40) 75% 45%));box-shadow:0 4px 10px hsl(var(--h,30) 60% 40% / .3)}
+.tc.rv .stars{margin:0 0 8px;font-size:1.15rem}
+.tc.rv .rvt{margin:0 0 4px;white-space:pre-line}
+.tc .rv-head + .q{margin-top:-4px}
+
+/* 3. video: our own player – picture fits the frame, controls always full width */
+.cxp{position:relative;width:100%;height:100%;background:#000;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.cxp>video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;background:#000;border-radius:0!important;cursor:pointer}
+.pdp-s.is-vid{background:#000}
+.pdp-s .cxp{position:absolute;inset:0}
+.cxp-big{position:absolute;left:50%;top:50%;z-index:3;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#2b1a0c;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;transition:opacity .25s,transform .25s}
+.cxp-big svg{width:34px;height:34px;fill:currentColor;margin-left:4px}
+.cxp.playing .cxp-big{opacity:0;transform:scale(.7);pointer-events:none}
+.cxp-bar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;gap:6px;padding:22px 10px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;transition:opacity .3s,transform .3s}
+.cxp.playing:not(.ui) .cxp-bar{opacity:0;transform:translateY(8px);pointer-events:none}
+.cxp-b{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.cxp-b svg{width:24px;height:24px;fill:currentColor}
+.cxp-b:active{background:rgba(255,255,255,.18)}
+.cxp-b.locked{opacity:.6}
+.cxp-b.shake{animation:cxpShake .35s}
+@keyframes cxpShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.cxp-t{flex:none;font:600 12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:30px;text-align:center}
+.cxp-seek{flex:1 1 auto;min-width:40px;height:24px;margin:0 2px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:0%}
+.cxp-seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#ffc107 var(--p),rgba(255,255,255,.35) var(--p))}
+.cxp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.cxp-seek::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+.cxp-seek::-moz-range-progress{height:4px;border-radius:4px;background:#ffc107}
+.cxp-seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+@media(max-width:360px){.cxp-d{display:none}}
+.cxp.fs,.cxp:fullscreen{width:100vw;height:100vh}
+/* gallery / offer full-screen viewer */
+.lb-stage>.lb-cxp{grid-area:1/1;width:100%;height:100%;border-radius:8px}
+.lb-cxp[hidden]{display:none!important}
+@media(min-width:900px){.lb-stage>.lb-cxp{width:min(100%,1200px);height:min(100%,82vh)}}
+
+/* 5. category strip: chosen category slides to the centre */
+.chips{scroll-behavior:smooth}
+.rvf2 .rv-pick button{height:auto!important;width:auto!important;border-radius:14px}
+.rvf2 .rv-msg:empty{min-height:0;margin:6px 0 0}
+
+/* ===== v2.8.0 SUB-PAGES: smooth slide in from the right, smooth slide out (offers, gallery, products lists, product page) ===== */
+:root{--pg-ease:cubic-bezier(.22,1,.36,1)}
+.opage{opacity:1;visibility:hidden;transform:translate3d(100%,0,0);box-shadow:-14px 0 34px rgba(20,10,0,.22);transition:transform .42s var(--pg-ease),visibility 0s linear .42s;will-change:transform;backface-visibility:hidden;-webkit-overflow-scrolling:touch}
+.opage.open{visibility:visible;transform:none;transition:transform .42s var(--pg-ease),visibility 0s}
+.opage:not(.open){pointer-events:none}
+.opage .op-in>*,.opage.open .op-in>*{opacity:1;transform:none;transition:none}
+#pModal{transition:visibility 0s linear .42s}
+#pModal.open{transition:visibility 0s}
+#pModal .box{transform:translate3d(100%,0,0);opacity:1;transition:transform .42s var(--pg-ease);will-change:transform;backface-visibility:hidden}
+#pModal.open .box{transform:none}
+@media(prefers-reduced-motion:reduce){.opage,.opage.open,#pModal .box{transition-duration:.01ms!important}}
+/* nothing may ever poke out of the screen */
+html,body{max-width:100%;overflow-x:clip}
+.opage,#pModal .box{overflow-x:hidden}
+.pdp,.pdp-in,.pdp-info,.card,.cbody{min-width:0;max-width:100%}
+.pdp-info h1,.pn,.pn-ta,.pdp-desc{overflow-wrap:anywhere}
+
+/* ===== v2.8.1 ZOOM open / ZOOM close for every sub-page (product page, offers, gallery, reviews, all-lists) and popups ===== */
+:root{--zoom-in:cubic-bezier(.2,.9,.3,1);--zoom-out:cubic-bezier(.4,0,.6,1)}
+.opage{opacity:0;visibility:hidden;transform:scale(.86);transform-origin:var(--zx,50%) var(--zy,50%);box-shadow:none;transition:transform .34s var(--zoom-out),opacity .28s ease,visibility 0s linear .34s}
+.opage.open{opacity:1;visibility:visible;transform:none;transition:transform .44s var(--zoom-in),opacity .3s ease,visibility 0s}
+#pModal .box{opacity:0;transform:scale(.86);transform-origin:var(--zx,50%) var(--zy,50%);transition:transform .34s var(--zoom-out),opacity .28s ease}
+#pModal.open .box{opacity:1;transform:none;transition:transform .44s var(--zoom-in),opacity .3s ease}
+.modal:not(#pModal) .box{transform:scale(.9);opacity:0;transform-origin:var(--zx,50%) var(--zy,50%);transition:transform .32s var(--zoom-out),opacity .26s ease}
+.modal.open:not(#pModal) .box{transform:none;opacity:1;transition:transform .42s var(--zoom-in),opacity .28s ease}
+
+/* ===== v2.9: review page buttons (clear Back + Close), close button at the end of the product page ===== */
+#rvModal .x,#rvModal .rv-back{position:fixed;top:12px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#3b2414!important;color:#fff!important;border:2.5px solid #fff!important;box-shadow:0 6px 18px rgba(0,0,0,.4)!important;z-index:8;touch-action:manipulation;-webkit-tap-highlight-color:transparent;opacity:1!important}
+#rvModal .x{right:12px}
+#rvModal .rv-back{left:12px;font-size:28px;font-weight:800;line-height:1;padding:0;cursor:pointer}
+#rvModal .x svg{stroke:#fff!important;width:24px;height:24px;stroke-width:3}
+#rvModal .x::before,#rvModal .x::after{display:none!important}
+#rvModal .x:active,#rvModal .rv-back:active{transform:scale(.92)}
+.pdp-closebtn{width:100%;margin-top:14px;justify-content:center;min-height:46px;height:46px}
+.pdp-closebtn .t{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.pdp-closebtn .t .ta,.pdp-closebtn .t .en{display:inline!important;font-size:14px!important}
+.pdp-info{padding-bottom:30px}
+
+/* ===== v2.10: contact buttons fit their text (phone, tablet, laptop, desktop); footer copyright + credit centred everywhere ===== */
+.cbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cbtns .btn,.cbtns .btn.dark,.cbtns .btn.wa,.cbtns .btn.line{flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:40px!important;height:auto!important;padding:6px 16px!important;gap:7px}
+.cbtns .btn .t{display:flex;flex-direction:column;align-items:center;white-space:nowrap!important}
+.cbtns .btn .t .ta,.cbtns .btn .t .en{display:block;white-space:nowrap}
+.cbtns .btn svg{width:18px;height:18px;flex:none}
+.cinfo,.contact>*{min-width:0}
+.legal,.legal.legal{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:6px}
+.legal>span,.legal .credit{display:block;width:100%;text-align:center}
+
+/* ===== MERGED from new build: announcement bar, page open/close effect, WhatsApp fab hide, product page layout ===== */
 /* product page: Call / Enquire / WhatsApp buttons sit together (not fixed), then the Close button is ALWAYS the last thing on the page – every screen size */
-.pdp-acts{display:flex;flex-direction:column;gap:12px;margin-top:18px}
-.pdp-acts .btn{width:100%;flex:none;height:var(--pdp-btn-h,48px)!important;min-height:var(--pdp-btn-h,48px)!important;padding:4px 14px!important;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:var(--pdp-btn-fs,14px)!important;box-shadow:0 4px 10px rgba(74,44,26,.2)}
-.pdp-acts .btn.line{box-shadow:none}
-.pdp-acts .btn svg{width:20px;height:20px;flex:none}
-.pdp-acts .btn .t{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-.pdp-acts .btn .t .ta,.pdp-acts .btn .t .en{display:block;white-space:nowrap}
-.pdp-acts .btn .t .ta{font-weight:700}
-.pdp-acts .btn .t .en{font-weight:600;opacity:.9;font-size:.88em}
-.pdp-end{display:flex;justify-content:center;padding:6px 18px calc(34px + env(safe-area-inset-bottom,0px));width:100%;box-sizing:border-box}
-.pdp-end .pdp-closebtn{display:flex;margin:0 auto;width:100%;max-width:520px;justify-content:center;height:auto!important;min-height:56px!important;padding:8px 18px!important}
-.pdp-end .pdp-closebtn .t{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:8px;line-height:1.2;white-space:nowrap}
-.pdp-end .pdp-closebtn .t .ta,.pdp-end .pdp-closebtn .t .en{display:inline;white-space:nowrap}
-@media(min-width:860px){.pdp-end{max-width:1040px;margin:0 auto;padding:10px 24px 40px}.pdp-acts{max-width:520px}}
-/* ===== v2.5.4 : medium, neat buttons on offer cards and offer pages ===== */
-.of-go{display:inline-flex!important;width:fit-content!important;max-width:100%;align-self:flex-start;justify-self:start;min-width:0;min-height:40px!important;padding:7px 20px!important;font-size:13.5px!important;border-radius:999px}
-.of-go .t{display:inline-flex!important;flex-wrap:nowrap!important;white-space:nowrap;gap:6px;align-items:center;justify-content:center}
-.of-go .ta,.of-go .en{font-size:13.5px!important}
-.of-go .en{margin-left:0!important;opacity:.92}
-.opage .op-cta{gap:10px;margin-top:22px}
-.opage .op-cta{flex-direction:column;flex-wrap:nowrap;align-items:stretch;width:100%;max-width:300px;margin-left:auto;margin-right:auto}
-@media(min-width:760px){.opage .op-cta{flex-direction:row;flex-wrap:wrap;max-width:none}.opage .op-cta .btn{flex:1 1 220px!important}}
-.opage .op-cta .btn{flex:none;width:100%;box-sizing:border-box;min-height:44px!important;padding:6px 14px!important;font-size:13px!important;gap:8px;font-weight:700}
-.opage .op-cta .btn svg{width:18px;height:18px;flex:none}
-.opage .op-cta .btn .t{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
-.opage .op-cta .btn .t .ta{font-size:13px;font-weight:700;display:block}
-.opage .op-cta .btn .t .en{font-size:11px;font-weight:600;opacity:.92;display:block}
-.opage .op-closebtn{min-height:42px!important;min-width:0;width:min(100%,300px);margin:16px auto 0;padding:6px 18px!important;font-size:13px!important}
-.opage .op-closebtn .t{display:inline-flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:7px;white-space:nowrap;line-height:1.2}
-.opage .op-closebtn .t .ta,.opage .op-closebtn .t .en{display:inline;font-size:13px}
-.opage .lp-foot .btn{min-height:42px!important;width:min(100%,300px);min-width:0;font-size:13px!important;padding:6px 18px!important}
+.pdp-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.pdp-end{display:flex;justify-content:center;padding:6px 0 calc(24px + env(safe-area-inset-bottom,0px));width:100%;box-sizing:border-box}
+.pdp-end .pdp-closebtn{margin:0 auto}
+@media(min-width:860px){.pdp-end{max-width:1040px;margin:0 auto;padding:10px 24px 40px}}
 
 /* ===== v2.5.4 : top announcement bar – colourful + animated (all settings in Admin > Header & Footer) ===== */
 .annc{--ab1:#c2185b;--ab2:#ff6f00;--at:#fff;--as:10s;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;padding:8px 14px;color:var(--at);font-size:13.5px;line-height:1.35;text-align:center;isolation:isolate}
@@ -2354,3 +2560,78 @@ html[data-pgfx=slide] #pModal .box{opacity:1}
 /* v2.5.5: product names are never cut – the full name always shows (the card grows a little instead); map never wider than the screen */
 .card .cbody h3.pn{display:block;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:anywhere}
 .map iframe,.contact iframe{max-width:100%}
+
+
+/* ===== v2.5.6 FIXES (kept last so they win) ===== */
+/* A. slider arrows (product page photos + first-page slides). Phones just swipe, so the arrows show on mouse devices only */
+.cx-nav{position:absolute;z-index:6;top:calc(50% - 20px);width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(59,36,20,.62);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.28);transition:background .2s,scale .2s}
+.cx-nav svg{width:20px;height:20px;stroke-width:2.6}
+.cx-nav:hover{background:var(--gold,#c8902e);color:#fff;scale:1.08}
+.cx-nav.p{left:10px}.cx-nav.n{right:10px}
+.cx-count{position:absolute;z-index:6;right:10px;bottom:10px;padding:3px 10px;border-radius:99px;background:rgba(59,36,20,.62);color:#fff;font:700 12px/1.5 system-ui,sans-serif;letter-spacing:.03em;pointer-events:none}
+@media(hover:none) and (pointer:coarse){.cx-nav{display:none!important}}
+.hero-box>.cx-nav{top:calc(50% - 20px)}
+@media(max-width:759px){.hero-box>.cx-nav{top:auto;bottom:12px;width:34px;height:34px}.hero-box>.cx-nav.p{left:auto;right:54px}.hero-box>.cx-nav.n{right:12px}.hero-box>.cx-nav svg{width:18px;height:18px}}
+.pdp-track:focus{outline:none}.pdp-track:focus-visible{outline:2px solid var(--gold,#c8902e);outline-offset:-2px}
+
+/* B. review form: stars, faces and the “tap a star” text never overlap */
+.rvf2 .rv-rate{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 16px;overflow:hidden}
+.rvf2 .rv-face{position:static;height:auto;min-height:54px;line-height:1.15}
+.rvf2 .rv-pick{display:flex;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:4px;width:100%;margin:0}
+.rvf2 .rv-pick button{position:relative;flex:0 1 64px;width:auto!important;min-width:0;max-width:64px;height:auto!important;min-height:0!important;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;overflow:visible}
+.rvf2 .rv-pick .st{font-size:clamp(30px,9vw,46px);line-height:1}
+.rvf2 .rv-pick button em{display:block;font-size:18px;line-height:1.2;min-height:22px}
+.rvf2 .rv-word{position:static;display:block;width:100%;min-height:46px;margin:6px 0 0;padding-top:2px;text-align:center;line-height:1.35;clear:both}
+.rvf2 .rv-word .ta,.rvf2 .rv-word .en{display:block}
+.rvf2 .rvl{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;row-gap:0;align-items:center}
+.rvf2 .rvl em{grid-row:1/3;align-self:center}
+.rvf2 .rvl .ta,.rvf2 .rvl .en{display:block;grid-column:2;line-height:1.35}
+.rvf2 #rvForm{padding:0 16px}
+.rvf2 .rv-send{width:100%;max-width:100%;min-height:50px;box-sizing:border-box}
+
+/* C. buttons: neat medium size, centred, never touching the screen edge, border never cut */
+.btn{box-sizing:border-box;max-width:100%}
+.pdp-end{box-sizing:border-box;width:100%;padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.pdp-end .pdp-closebtn,.pdp-closebtn{width:auto!important;min-width:170px;max-width:min(100%,280px);height:auto!important;min-height:44px!important;margin:0 auto!important;padding:6px 26px!important}
+.pdp-end .pdp-closebtn .t,.pdp-closebtn .t{white-space:nowrap}
+.pdp-acts{box-sizing:border-box;width:100%}
+.pdp-acts .btn{flex:0 1 auto;min-width:0}
+.opage .op-closebtn{display:flex!important;width:auto!important;min-width:170px;max-width:min(100%,280px);min-height:44px!important;margin:16px auto 8px!important;padding:6px 26px!important}
+.opage .op-in{box-sizing:border-box;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.opage .op-cta{box-sizing:border-box;width:100%;max-width:100%}
+.opage .lp-foot{display:flex;justify-content:center;padding:10px 16px 24px}
+.opage .lp-foot .btn{width:auto!important;min-width:170px;max-width:min(100%,280px)}
+.cbtns .btn{max-width:100%}
+
+/* ===== v2.6.1 ===== */
+/* while a sub-page / popup / photo viewer / menu is open the website behind it is frozen (html has overflow-x:clip, so the old body lock did not stop it) */
+html.cx-lock,html.cx-lock body{overflow:hidden!important;overscroll-behavior:none}
+html{scrollbar-gutter:stable}
+.opage,.modal .box,.drawer nav{overscroll-behavior:contain}
+/* first-page slides change by themselves only: no arrows, the dots just show which slide is on */
+.hero-box .hero-nav{display:none!important}
+.hero-box .dots{pointer-events:none}
+/* product page: round close (X) button at the top-right corner */
+.pdp-b.pdp-x{width:44px;height:44px;border-radius:50%;background:#fff1cf;border:1.5px solid #e6d3a3;color:#4a2c1a;box-shadow:0 2px 8px rgba(74,44,26,.14);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .2s,background .2s}
+.pdp-b.pdp-x .i{width:22px;height:22px;stroke:currentColor;stroke-width:2.6;fill:none}
+.pdp-b.pdp-x:hover{background:#ffe7ae}.pdp-b.pdp-x:active{transform:scale(.92)}
+/* product page: Share button sits with Call / Enquire / WhatsApp */
+.pdp-share{cursor:pointer}
+.pdp-share .i{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:2;fill:none}
+
+/* ===== v2.6.2: product page (laptop / desktop) - the WHOLE photo box + dots fit in the first screen; swipe / drag / arrows work inside it ===== */
+@media(min-width:860px){
+  .pdp-in{padding:12px 24px 16px;gap:28px;align-items:start}
+  .pdp-g{position:sticky;top:76px}
+  .pdp-track{aspect-ratio:auto!important;width:100%;max-height:none!important;height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:300px}
+  .pdp-dots{padding:8px 4px 0}
+}
+
+/* v2.6.3: photo viewer - grab cursor while dragging a zoomed photo */
+.lb-stage{cursor:default}
+.lb-img{-webkit-user-drag:none;user-select:none}
+
+/* v2.6.4 fixes: long links never push the page wider, readable product subtitle, promo text can wrap */
+.w p,.w li,.w a,.faq p,main p,#site p,#site li{overflow-wrap:anywhere}
+.pn-ta{color:#8a6414}
+.fest-s .fs-tag{-webkit-line-clamp:2}

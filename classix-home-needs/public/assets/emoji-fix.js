@@ -7,7 +7,7 @@
     var force = /[?&]cxemoji=1/.test(location.search);
     function supported() {
       var c = document.createElement('canvas'); c.width = c.height = 32;
-      var x = c.getContext && c.getContext('2d'); if (!x || !x.getImageData) return true;
+      var x = c.getContext && c.getContext('2d', { willReadFrequently: true }); if (!x || !x.getImageData) return true;
       x.textBaseline = 'top'; x.font = '24px sans-serif';
       function colour(t) {
         x.clearRect(0, 0, 32, 32); x.fillText(t, 2, 2);

@@ -980,7 +980,7 @@ function fileVer(file) {
   try { const st = fs.statSync(file), k = file + st.mtimeMs + st.size; const c = verCache.get(file); if (c && c.k === k) return c.v; const v = Math.round(st.mtimeMs).toString(36) + st.size.toString(36); verCache.set(file, { k, v }); return v; } catch { return '0'; }
 }
 /* shared bits the search-engine layer (lib/seo.js) needs */
-const SITE_BASE_NOW = () => (PUBLIC_URL || String(process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, ''));
+const SITE_BASE_NOW = () => (PUBLIC_URL || String(process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '') || (/^https?:\/\/(?!localhost$)/.test(reqBaseNow) ? reqBaseNow : ''));
 function SEO_CTX(c, o = {}) {
   const base = o.base !== undefined ? o.base : SITE_BASE_NOW();
   const abs = o.abs || (u => (base && String(u).startsWith('/') ? base + u : u));
@@ -1004,10 +1004,10 @@ let reqBaseNow = '';
 async function renderCustomerPage(req, res, prod) {
   const out = (html, h) => { const [a, b] = shareTweak(html, h, prod); return send(req, res, 200, a, b); };
   const hit = pageCache.get(content);
-  if (hit && hit.rv === rvVer && hit.sv === fileVer(path.join(ROOT, 'public', 'assets', 'site.js')) + fileVer(path.join(ROOT, 'public', 'assets', 'site.css')) && hit.t === fileVer(path.join(ROOT, 'public', 'index.html'))) return out(hit.html, hit.h);
+  if (hit && hit.base === SITE_BASE_NOW() && hit.rv === rvVer && hit.sv === fileVer(path.join(ROOT, 'public', 'assets', 'site.js')) + fileVer(path.join(ROOT, 'public', 'assets', 'site.css')) && hit.t === fileVer(path.join(ROOT, 'public', 'index.html'))) return out(hit.html, hit.h);
   let tpl = await fsp.readFile(path.join(ROOT, 'public', 'index.html'), 'utf8');
   const c = content, s = c.shop, si = c.site;
-  const SITE_BASE = (PUBLIC_URL || String(process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, ''));
+  const SITE_BASE = SITE_BASE_NOW();
   const cityTa = s.city === 'Natham' ? 'நத்தம்' : (s.city || '');
   const defTitle = `${s.name}, ${s.city || ''} | ${s.nameTa || ''} ${cityTa} – Retail & Wholesale`;
   const title = String(si.seoTitle || '').trim() || defTitle;
@@ -1053,7 +1053,7 @@ async function renderCustomerPage(req, res, prod) {
   const h = { 'Content-Type': MIME['.html'], ...NO_STORE, ETag: '"p' + fileVer(path.join(ROOT, 'public', 'index.html')) + '-' + (content.v || 0) + '-' + rvVer + '-' + sv + cv + '"',
     'Content-Security-Policy': "default-src 'self'; media-src 'self' blob: data: https:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', Vary: 'Accept', Link: '</sitemap.xml>; rel="sitemap"; type="application/xml", </llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"' };
-  pageCache.set(content, { rv: rvVer, sv: sv + cv, t: fileVer(path.join(ROOT, 'public', 'index.html')), html: tpl, h });
+  pageCache.set(content, { base: SITE_BASE, rv: rvVer, sv: sv + cv, t: fileVer(path.join(ROOT, 'public', 'index.html')), html: tpl, h });
   out(tpl, h);
 }
 function seoNames() { return SEO.names(content); }

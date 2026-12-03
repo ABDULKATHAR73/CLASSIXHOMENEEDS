@@ -139,7 +139,7 @@ function shell() {
   ${anncHtml()}
   ${festBar()}
   <header class="top ${S('uiHdrLayout') === 'together' ? '' : 'hl-split'}" id="top"><div class="wrap nav">
-    <a class="brand ${C.site.uiNameShow === false ? 'notext' : ''}" href="#home" aria-label="Home"><span class="logo img"><img src="${esc(LOGO())}" alt="${esc(s.name)}" width="160" height="88" decoding="async" fetchpriority="high"></span><span class="brand-t">${s.est && C.site.estShow !== false ? `<small>${esc(C.shop.estLabel || 'EST.')} ${esc(s.est)}</small>` : ''}<b>${esc(s.name)}</b><span class="ta keep">${esc(s.nameTa || '')}</span></span></a>
+    <a class="brand ${C.site.uiNameShow === false ? 'notext' : ''}" href="#home" aria-label="Home"><span class="logo img"><img src="${esc(LOGO())}" alt="${esc(s.name)} ${esc(s.nameTa || '')} logo – ${esc(s.city || '')}" width="160" height="88" decoding="async" fetchpriority="high"></span><span class="brand-t">${s.est && C.site.estShow !== false ? `<small>${esc(C.shop.estLabel || 'EST.')} ${esc(s.est)}</small>` : ''}<b>${esc(s.name)}</b><span class="ta keep">${esc(s.nameTa || '')}</span></span></a>
     <nav class="links" aria-label="Main">${links}</nav>
     ${C.site.langBtn !== false ? '<button class="pill" id="langBtn" aria-label="Language"></button>' : ''}
     ${C.site.callPill !== false && s.phones[0] ? `<a class="pill call hide-sm" href="${telLink()}">${ico('phone')}<span>${esc(s.phones[0])}</span></a>` : ''}
@@ -184,7 +184,7 @@ function footer() {
   const group = waGroupUrl() ? `<a class="wa-group" href="${esc(waGroupUrl())}" target="_blank" rel="noopener noreferrer">💬 ${esc(so.whatsappGroupLabelTa || 'வாட்ஸ்அப் குழுவில் சேரவும்')} <span class="en">${esc(so.whatsappGroupLabelEn || 'Join WhatsApp Group')}</span></a>` : '';
   const soc = [['fb', so.facebook], ['ig', so.instagram], ['yt', so.youtube], ['web', so.website]].filter(x => String(x[1] || '').trim()).map(([k, h]) => [k, /^https?:\/\//i.test(String(h).trim()) ? String(h).trim() : 'https://' + String(h).trim()]).map(([k, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener" aria-label="${k}">${ico(k)}</a>`).join('');
   return `<div class="wrap"><div class="fgrid">
-    <div class="fb"><img class="flogo" src="${esc(LOGO())}" alt="${esc(s.name)}" loading="lazy" decoding="async"><b>${esc(s.name)}</b><span class="ta keep" style="color:var(--gold2)">${esc(s.nameTa || '')}</span><p>${bi(S('footerTextTa'), S('footerTextEn'))}</p><div class="soc"><a href="${waLink()}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA}</a>${soc}</div></div>
+    <div class="fb"><img class="flogo" src="${esc(LOGO())}" alt="${esc(s.name)} ${esc(s.nameTa || '')} logo – ${esc(s.city || '')}" loading="lazy" decoding="async"><b>${esc(s.name)}</b><span class="ta keep" style="color:var(--gold2)">${esc(s.nameTa || '')}</span><p>${bi(S('footerTextTa'), S('footerTextEn'))}</p><div class="soc"><a href="${waLink()}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA}</a>${soc}</div></div>
     <div><h4>${bi(U.quick[0], U.quick[1])}</h4>${NAV.map(([k, h, l]) => `<a href="${h}">${l}</a>`).join('')}<h4 style="margin-top:16px">${bi('மேலும்', 'More')}</h4><a href="/natham">${bi('நத்தத்தில் எங்கள் கடை', 'Our shop in Natham')}</a><a href="/wholesale">${bi('மொத்த விற்பனை', 'Wholesale')}</a><a href="/about">${bi('எங்களைப் பற்றி', 'About us')}</a><a href="/faq">${bi('கேள்வி பதில்', 'FAQ')}</a><a href="/location">${bi('முகவரி', 'Location')}</a></div>
     <div><h4>${bi(U.address[0], U.address[1])}</h4>${s.address.map(x => `<div class="fl">${esc(x)}</div>`).join('')}<a href="${mapSearch()}" target="_blank" rel="noopener" style="color:var(--gold2)">${bi(U.directions[0], U.directions[1])} →</a></div>
     <div><h4>${bi(U.hours[0], U.hours[1])}</h4>${s.hours.map(x => `<div class="fl">${esc(x.replace('|', ' · '))}</div>`).join('')}<h4 style="margin-top:16px">${bi(U.phone[0], U.phone[1])}</h4>${s.phones.map(p => `<a href="${telLink(p)}">${esc(p)}</a>`).join('')}${s.email ? `<a href="${esc(mailLink(s.email))}">${esc(s.email)}</a>` : ''}${C.site.footerShowGst && s.gstin ? `<div class="fl" style="margin-top:12px">GSTIN: ${esc(s.gstin)}${s.gstNote ? ' · ' + esc(s.gstNote) : ''}</div>` : ''}</div>
@@ -567,14 +567,14 @@ function openProduct(id) {
   const msg = `Hi, I would like details about: ${p.name}${p.nameTa ? ' (' + p.nameTa + ')' : ''}`;
   const slides = imgs.length ? imgs.map(s => isVid(s) ? `<div class="pdp-s is-vid">${player(s)}</div>` : `<div class="pdp-s"><img src="${esc(s)}" alt="${esc(p.name)}" decoding="async"></div>`).join('') : `<div class="pdp-s"><div class="ph" style="height:100%;width:100%"><span class="em" style="font-size:110px">${esc(c.icon || '🛍️')}</span></div></div>`;
   $('#pBody').innerHTML = `<div class="pdp">
-    <div class="pdp-bar"><button class="pdp-b" data-close aria-label="Back">←</button><b>${esc(C.shop.name)}</b><button class="pdp-b" data-share aria-label="Share">➦</button></div>
+    <div class="pdp-bar"><button class="pdp-b" data-close aria-label="Back">←</button><b>${esc(C.shop.name)}</b><button class="pdp-b pdp-x" data-close aria-label="Close">${ico('x')}</button></div>
     <div class="pdp-in"><div class="pdp-g"><div class="pdp-img"><div class="pdp-track" id="pdTrack">${slides}</div>${badgeHtml(p)}${r ? `<span class="pdp-rate">${ratingTxt(r)} <i>★</i></span>` : ''}</div>${imgs.length > 1 ? `<div class="pdp-dots" id="pdDots">${imgs.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</div>
     <div class="pdp-info"><span class="pdp-cat">${esc(c.icon || '')} ${esc(c.name || '')}</span><h1>${esc(p.name)}</h1>${taOn(p) ? `<span class="pn-ta">${esc(p.nameTa)}</span>` : ''}
       ${pcPrice(p)}
       <div class="pdp-tags">${stockHtml(p)}${C.site.showAvail === true ? `${p.retail ? `<span class="pdp-tag">${esc(U.retail[1])}</span>` : ''}${p.wholesale ? `<span class="pdp-tag">${esc(U.wholesale[1])}</span>` : ''}` : ''}</div>
       ${p.description || p.subtitle ? `<p class="pdp-desc">${esc(p.description || p.subtitle)}</p>` : ''}${taOn(p) && p.descriptionTa ? `<p class="pdp-desc">${esc(p.descriptionTa)}</p>` : ''}
       ${C.site.showAvail === true && p.wholesaleNote ? `<p class="pdp-desc"><small>${esc(p.wholesaleNote)}</small></p>` : ''}
-      <div class="pdp-acts">${callBtn('dark')}<button class="btn line" data-enq="${esc(p.id)}"><span class="t">${u('enquire')}</span></button>${waBtn('', msg)}</div></div></div>
+      <div class="pdp-acts">${callBtn('dark')}<button class="btn line" data-enq="${esc(p.id)}"><span class="t">${u('enquire')}</span></button>${waBtn('', msg)}<button type="button" class="btn line pdp-share" data-share aria-label="Share"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span class="t">${bi('பகிர', 'Share')}</span></button></div></div></div>
     <div class="pdp-end"><button type="button" class="btn dark pdp-closebtn" data-close><span class="t">✕ ${u('closeBtn')}</span></button></div></div>`;
   const tr = $('#pdTrack'), dots = $$('#pdDots i'); $('#pModal .box').scrollTop = 0;
   if (tr && dots.length) { let raf = 0; tr.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const k = Math.round(tr.scrollLeft / (tr.clientWidth || 1)); dots.forEach((d, j) => d.classList.toggle('on', j === k)); $$('video', tr).forEach((v, j) => { const sl = v.closest('.pdp-s') || v.parentNode; if (Math.round(sl.offsetLeft / (tr.clientWidth || 1)) !== k) { try { v.pause(); } catch {} } }); }); }, { passive: true }); }
@@ -777,7 +777,9 @@ function countUp(el) {
 let LB = { list: [], i: 0, s: 1, x: 0, y: 0 };
 function openLightbox(list, i) { const cur = list[i]; if (cur && isPdf(cur.url)) { window.open(cur.url, '_blank', 'noopener'); return; } list = list.filter(x => !isPdf(x.url)); if (!list.length) return; i = Math.max(0, list.indexOf(cur)); LB.list = list; LB.i = i; $('#lb').classList.add('open'); document.body.style.overflow = 'hidden'; lbShow(0); }
 function closeLightbox() { const vd = $('#lbVid'); if (vd) { try { vd.pause(); vd.removeAttribute('src'); vd.load(); } catch (e) { /* ignore */ } } $('#lb').classList.remove('open'); document.body.style.overflow = ''; }
-function lbTransform(anim) { const im = $('#lbImg'); im.classList.toggle('anim', !!anim); im.style.transform = `translate(${LB.x}px,${LB.y}px) scale(${LB.s})`; im.style.cursor = LB.s > 1 ? 'grab' : 'zoom-in'; }
+function lbTransform(anim) { const im = $('#lbImg'); im.classList.toggle('anim', !!anim);
+  /* v2.6.3: keep the zoomed photo reachable - drag all the way to every edge (top / bottom / left / right), never lose it off-screen */
+  if (LB.s > 1) { const st = $('#lbStage'), mx = Math.max(0, (im.offsetWidth * LB.s - st.clientWidth) / 2) + 60, my = Math.max(0, (im.offsetHeight * LB.s - st.clientHeight) / 2) + 60; LB.x = Math.max(-mx, Math.min(mx, LB.x)); LB.y = Math.max(-my, Math.min(my, LB.y)); } im.style.transform = `translate(${LB.x}px,${LB.y}px) scale(${LB.s})`; im.style.cursor = LB.s > 1 ? 'grab' : 'zoom-in'; }
 function lbReset() { LB.s = 1; LB.x = 0; LB.y = 0; lbTransform(false); }
 function lbShow(dir) {
   const n = LB.list.length; if (!n) return; LB.i = (LB.i + dir + n) % n; const it = LB.list[LB.i], im = $('#lbImg');
@@ -788,7 +790,7 @@ function lbShow(dir) {
   $('#lbP').style.display = $('#lbN').style.display = n > 1 ? '' : 'none';
   [1, -1].forEach(d => { const u = LB.list[(LB.i + d + n) % n].url; if (!isVid(u)) { const o = new Image(); o.src = u; } });
 }
-function lbZoom(k, ax, ay) { const ns = Math.min(4, Math.max(1, LB.s * k)); if (ns === LB.s) return; const r = ns / LB.s; LB.x = (LB.x - (ax || 0)) * r + (ax || 0); LB.y = (LB.y - (ay || 0)) * r + (ay || 0); LB.s = ns; if (ns === 1) { LB.x = 0; LB.y = 0; } lbTransform(true); }
+function lbZoom(k, ax, ay) { const ns = Math.min(6, Math.max(1, LB.s * k)); if (ns === LB.s) return; const r = ns / LB.s; LB.x = (LB.x - (ax || 0)) * r + (ax || 0); LB.y = (LB.y - (ay || 0)) * r + (ay || 0); LB.s = ns; if (ns === 1) { LB.x = 0; LB.y = 0; } lbTransform(true); }
 let kbBound = false;
 function initLightbox() {
   $('#lbX').onclick = closeLightbox; $('#lbP').onclick = () => lbShow(-1); $('#lbN').onclick = () => lbShow(1);
@@ -800,7 +802,7 @@ function initLightbox() {
   st.addEventListener('pointerdown', e => { if (e.target.closest('.lb-nav,.cxp-ui')) return; st.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
     if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: LB.s }; } else start = { x: e.clientX, y: e.clientY, ox: LB.x, oy: LB.y }; });
   st.addEventListener('pointermove', e => { if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptr.size === 2 && pinch) { const [a, b] = [...ptr.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); LB.s = Math.min(4, Math.max(1, pinch.s * d / pinch.d)); if (LB.s === 1) { LB.x = 0; LB.y = 0; } lbTransform(false); moved = 99; return; }
+    if (ptr.size === 2 && pinch) { const [a, b] = [...ptr.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); LB.s = Math.min(6, Math.max(1, pinch.s * d / pinch.d)); if (LB.s === 1) { LB.x = 0; LB.y = 0; } lbTransform(false); moved = 99; return; }
     if (!start) return; const dx = e.clientX - start.x, dy = e.clientY - start.y; moved = Math.max(moved, Math.hypot(dx, dy));
     if (LB.s > 1) { LB.x = start.ox + dx; LB.y = start.oy + dy; lbTransform(false); } else if (Math.abs(dx) > Math.abs(dy)) { LB.x = dx * .6; lbTransform(false); } });
   const end = e => { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId);
@@ -810,7 +812,8 @@ function initLightbox() {
       if (wasTap) { const now = Date.now(); if (now - lastTap < 320) { const [cx, cy] = center(); lbZoom(2.4, s0.x - cx, s0.y - cy); lastTap = 0; } else lastTap = now; } }
     else if (wasTap) { const now = Date.now(); if (now - lastTap < 320) { lbReset(); lbTransform(true); lastTap = 0; } else lastTap = now; } };
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
-  st.addEventListener('click', e => { if (e.target === st) closeLightbox(); });
+  /* v2.6.3: pointer-capture sends the click to the stage, so ANY click / drag-release used to close the viewer. Now it closes only on a real click on the empty dark area (outside the photo), never after a drag or while zoomed. */
+  st.addEventListener('click', e => { if (e.target !== st || moved > 8 || LB.s > 1) return; const im = $('#lbImg'), r = im && !im.hidden ? im.getBoundingClientRect() : null; if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return; closeLightbox(); });
 }
 
 /* ---------- render + events ---------- */
@@ -1163,6 +1166,55 @@ function visitCount() {
   try { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.target.id) { io.unobserve(e.target); window.cxTrack('sec', e.target.id); } }), { threshold: 0.35 }); const obs = () => document.querySelectorAll('section.sec[id]').forEach(el => io.observe(el)); setTimeout(obs, 600); setTimeout(obs, 3000); } catch {}
 }
 boot();
+/* ---------- v2.5.6: swipe / arrow buttons / keyboard arrows for every multi-photo & multi-video slider ----------
+   product page photos, first-page (hero) slides. (The full-screen photo viewer and the offers banner already had their own arrows.) */
+(function () {
+  const typing = t => !!(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]'));
+  const navBtn = (cls, label, icon) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cx-nav ' + cls; b.setAttribute('aria-label', label); b.innerHTML = ico(icon); return b; };
+
+  /* ----- product page ----- */
+  function pdpNav() {
+    const tr = $('#pdTrack'); if (!tr || tr.__cxNav) return;
+    const slides = $$('.pdp-s', tr), n = slides.length; if (n < 2) return;
+    tr.__cxNav = 1;
+    const box = tr.parentNode, W = () => tr.clientWidth || 1;
+    const cur = () => Math.max(0, Math.min(n - 1, Math.round(tr.scrollLeft / W())));
+    const go = i => { i = (i + n) % n; tr.scrollTo({ left: i * W(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+    tr.__go = d => go(cur() + d);
+    const p = navBtn('p', 'Previous photo', 'left'), nx = navBtn('n', 'Next photo', 'right'), ct = document.createElement('span'); ct.className = 'cx-count';
+    const upd = () => { ct.textContent = (cur() + 1) + ' / ' + n; };
+    p.onclick = e => { e.stopPropagation(); go(cur() - 1); }; nx.onclick = e => { e.stopPropagation(); go(cur() + 1); };
+    box.append(p, nx, ct); upd(); tr.addEventListener('scroll', upd, { passive: true });
+    tr.tabIndex = 0; tr.setAttribute('aria-label', 'Photos – use left / right arrow keys');
+    /* mouse drag (laptop / desktop): drag the photo sideways like a finger swipe */
+    let down = null, drag = false, sup = false;
+    tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.cxp-ui,.cxp-bar,video')) return; down = { x: e.clientX, s: tr.scrollLeft, id: e.pointerId }; drag = false; sup = false; });
+    tr.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 6) { if (!drag) { drag = true; tr.style.scrollSnapType = 'none'; tr.style.cursor = 'grabbing'; try { tr.setPointerCapture(down.id); } catch (x) { /* ignore */ } } tr.scrollLeft = down.s - dx; } });
+    const up = e => { if (!down) return; const dx = e.clientX - down.x, b = Math.round(down.s / W()); const was = drag; down = null; drag = false; sup = was;
+      if (!was) return; tr.style.scrollSnapType = ''; tr.style.cursor = ''; let i = b + (dx < -50 ? 1 : dx > 50 ? -1 : 0); i = Math.max(0, Math.min(n - 1, i)); tr.scrollTo({ left: i * W(), behavior: 'smooth' }); };
+    tr.addEventListener('pointerup', up); tr.addEventListener('pointercancel', up);
+    tr.addEventListener('click', e => { if (sup) { sup = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  }
+
+  /* ----- first-page (hero) slides: the dots already switch slides, the arrows / swipe / keys just press the next or previous dot ----- */
+  /* v2.6.1: the first-page background slides change BY THEMSELVES only - no arrow buttons, no swipe, no keyboard (mobile, tablet, laptop, desktop) */
+  function heroNav() { $$('.hero-box .hero-nav').forEach(x => x.remove()); }
+
+  /* ----- keyboard: ← / → ----- */
+  document.addEventListener('keydown', e => {
+    if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || typing(e.target)) return;
+    if ($('#lb.open')) return;   /* the full-screen viewer has its own arrows */
+    const d = e.key === 'ArrowRight' ? 1 : -1;
+    const pm = $('#pModal.open'); if (pm) { const tr = $('#pdTrack'); if (tr && tr.__go) { e.preventDefault(); tr.__go(d); } return; }
+    if ($('.modal.open') || document.body.classList.contains('op-open') || document.body.classList.contains('menu-open')) return;
+  });
+
+  /* hook into the places that draw these sliders */
+  try { const o = openProduct; openProduct = function () { const r = o.apply(this, arguments); try { pdpNav(); } catch (x) { /* ignore */ } return r; }; } catch (x) { /* ignore */ }
+  try { const a = afterRender; afterRender = function () { const r = a.apply(this, arguments); try { heroNav(); } catch (x) { /* ignore */ } return r; }; } catch (x) { /* ignore */ }
+  try { heroNav(); pdpNav(); } catch (x) { /* ignore */ }
+})();
+
 })();
 
 /* ---- Menu / section links: land exactly on the section, below the sticky header ---------------------------
@@ -1373,3 +1425,66 @@ document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== '
 })();
 /* zoom starts from the exact spot the visitor tapped */
 addEventListener('pointerdown', e => { const r = document.documentElement.style; r.setProperty('--zx', Math.round(e.clientX) + 'px'); r.setProperty('--zy', Math.round(e.clientY) + 'px'); }, { capture: true, passive: true });
+
+/* ===== v2.6.1 one sub-page in control at a time =====
+   While the product page, offer page, all-products / gallery list, full-screen photo viewer, a form popup or the menu is open,
+   the main website underneath NEVER scrolls - not with the mouse wheel, touchpad, finger, or the keyboard (↑ ↓ PgUp PgDn Home End Space).
+   The wheel and the keys scroll the open sub-page instead. When the sub-page closes, the main page gets control back. */
+(function () {
+  const R = document.documentElement;
+  const zOf = el => { const z = parseInt(getComputedStyle(el).zIndex, 10); return isNaN(z) ? 0 : z; };
+  /* the open layer on top, and the box inside it that should scroll */
+  const top = () => {
+    const lb = document.querySelector('#lb.open'); if (lb) return { el: lb, sc: null };
+    const c = [];
+    document.querySelectorAll('.modal.open').forEach(m => c.push({ el: m, sc: m.querySelector('.box'), z: zOf(m) }));
+    document.querySelectorAll('.opage.open').forEach(o => c.push({ el: o, sc: o, z: zOf(o) }));
+    if (document.body.classList.contains('menu-open')) { const d = document.querySelector('.drawer'); if (d) c.push({ el: d, sc: d.querySelector('nav'), z: zOf(d) + 1000 }); }
+    if (!c.length) return null;
+    c.sort((a, b) => b.z - a.z); return c[0];
+  };
+  const sync = () => R.classList.toggle('cx-lock', !!top());
+  try {
+    const mo = new MutationObserver(sync);
+    const hook = () => { [document.body, ...document.querySelectorAll('.modal,.lb,.opage')].forEach(m => { if (m && !m.__cxlk) { m.__cxlk = 1; mo.observe(m, { attributes: true, attributeFilter: ['class'] }); } }); sync(); };
+    hook(); new MutationObserver(hook).observe(document.body, { childList: true });
+  } catch (x) { /* ignore */ }
+  /* can this element (or a parent up to the layer) still scroll in this direction? */
+  const canScroll = (t, stop, dy) => {
+    for (let n = t; n && n !== document.body; n = n.parentElement) {
+      if (n.nodeType === 1 && n.scrollHeight > n.clientHeight + 1) { const oy = getComputedStyle(n).overflowY; if (oy === 'auto' || oy === 'scroll') { if (dy < 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1) return true; } }
+      if (n === stop) break;
+    }
+    return false;
+  };
+  /* mouse wheel / touchpad */
+  addEventListener('wheel', e => {
+    const k = top(); if (!k || e.ctrlKey) return;            /* ctrl + wheel = browser zoom, leave it */
+    if (!k.sc) { if (e.cancelable) e.preventDefault(); return; }   /* photo viewer: it has its own zoom; never scroll the page */
+    if (k.sc.contains(e.target) && canScroll(e.target, k.sc, e.deltaY)) return;   /* normal scrolling inside the sub-page */
+    if (e.cancelable) e.preventDefault();
+    if (!k.sc.contains(e.target)) k.sc.scrollTop += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * k.sc.clientHeight : e.deltaY;   /* wheel over the dark edge still scrolls the sub-page */
+  }, { passive: false, capture: true });
+  /* finger on phones / tablets: a drag outside the sub-page's scroll box must not move the website behind it */
+  addEventListener('touchmove', e => {
+    const k = top(); if (!k || !k.sc || e.touches.length !== 1) return;
+    if (k.sc.contains(e.target)) return;                      /* inside the sub-page: it scrolls itself (CSS stops it pulling the page along) */
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false, capture: true });
+  /* keyboard */
+  const typing = t => !!(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"],[contenteditable=""]'));
+  addEventListener('keydown', e => {
+    const k = top(); if (!k || e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key;
+    if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar'].includes(key)) return;
+    if (typing(e.target)) return;
+    if ((key === ' ' || key === 'Spacebar') && e.target.closest && e.target.closest('button,a,[role=button],summary,video')) return;   /* Space presses the focused button */
+    e.preventDefault();                                       /* the main page never moves */
+    const sc = k.sc; if (!sc) return;
+    const h = sc.clientHeight, sm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (key === 'ArrowUp') sc.scrollBy({ top: -70 }); else if (key === 'ArrowDown') sc.scrollBy({ top: 70 });
+    else if (key === 'PageUp' || (e.shiftKey && key !== 'PageDown' && key !== 'Home' && key !== 'End')) sc.scrollBy({ top: -h * .85, behavior: sm });
+    else if (key === 'PageDown' || key === ' ' || key === 'Spacebar') sc.scrollBy({ top: h * .85, behavior: sm });
+    else if (key === 'Home') sc.scrollTo({ top: 0, behavior: sm }); else if (key === 'End') sc.scrollTo({ top: sc.scrollHeight, behavior: sm });
+  }, { capture: true });
+})();
